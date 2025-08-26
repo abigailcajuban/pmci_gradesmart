@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Grade Monitoring - GradeSmart</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="/css/admin-dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="/images/logo.jpg" alt="GradeSmart Logo">
+            </div>
+            <nav class="nav-menu">
+                <a href="/admin" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/admin/users" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="/admin/grades" class="nav-item active">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Grade Monitoring</span>
+                </a>
+                <a href="/admin/academic" class="nav-item">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Academic Management</span>
+                </a>
+                <a href="/admin/requests" class="nav-item">
+                    <i class="fas fa-tasks"></i>
+                    <span>Request Management</span>
+                </a>
+                <a href="/admin/announcements" class="nav-item">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Create Announcements</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>Grade Monitoring</h1>
+                </div>
+                <div class="user-profile">
+                    <span id="username"></span>
+                    <div class="avatar-circle" id="avatar"></div>
+                    <button class="logout-btn">Logout</button>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <!-- Grade Statistics -->
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <h3>Average Grade</h3>
+                        <p id="average-grade">85.5%</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Passing Rate</h3>
+                        <p id="passing-rate">92%</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Submissions</h3>
+                        <p id="total-submissions">1,234</p>
+                    </div>
+                </div>
+
+                <!-- Grade Distribution Chart -->
+                <div class="chart-section">
+                    <div class="chart-card">
+                        <h3>Grade Distribution</h3>
+                        <canvas id="gradeDistribution"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Performance Trends</h3>
+                        <canvas id="performanceTrends"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Grade Updates -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2>Recent Grade Updates</h2>
+                        <button class="filter-btn">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                    </div>
+                    <div class="grades-table-container">
+                        <table class="grades-table">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Subject</th>
+                                    <th>Grade</th>
+                                    <th>Teacher</th>
+                                    <th>Date Updated</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gradesTableBody">
+                                <!-- Grades will be loaded here dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/dashboard-common.js"></script>
+    <script src="/static/js/admin-grades.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Profile - GradeSmart</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/dashboard-content.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="/images/logo.jpg" alt="GradeSmart Logo">
+            </div>
+            <nav class="nav-menu">
+                <a href="/dashboard/student" class="nav-item"><span>Dashboard</span></a>
+                <a href="/dashboard/student/profile" class="nav-item active"><span>My Profile</span></a>
+                <a href="/dashboard/student/enrollment" class="nav-item"><span>Enrollment</span></a>
+                <a href="/dashboard/student/grades" class="nav-item"><span>Grades</span></a>
+                <a href="/dashboard/student/announcements" class="nav-item"><span>Announcements</span></a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>My Profile</h1>
+                </div>
+                <div class="user-profile">
+                    <span id="username"></span>
+                    <img src="/images/default-avatar.png" alt="Profile" class="avatar">
+                    <button onclick="handleLogout()" class="logout-btn">Logout</button>
+                </div>
+            </header>
+
+            <div class="profile-content">
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <img src="/images/default-avatar.png" alt="Profile" class="large-avatar">
+                        <button class="edit-profile-btn">Edit Profile</button>
+                    </div>
+                    <div class="profile-details">
+                        <div class="detail-group">
+                            <label>Full Name</label>
+                            <p id="fullName"></p>
+                        </div>
+                        <div class="detail-group">
+                            <label>Student ID</label>
+                            <p id="studentId"></p>
+                        </div>
+                        <div class="detail-group">
+                            <label>Email</label>
+                            <p id="email"></p>
+                        </div>
+                        <div class="detail-group">
+                            <label>Program</label>
+                            <p id="program"></p>
+                        </div>
+                        <div class="detail-group">
+                            <label>Year Level</label>
+                            <p id="yearLevel"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/dashboard-common.js"></script>
+    <script>
+        window.addEventListener('load', async function() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user'));
+            
+            if (!token || !user) {
+                window.location.href = '/login';
+                return;
+            }
+
+            document.getElementById('username').textContent = user.username;
+
+            try {
+                const response = await fetch('/api/student/profile', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) throw new Error('Failed to fetch profile');
+                
+                const profileData = await response.json();
+                updateProfile(profileData);
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        });
+
+        function updateProfile(data) {
+            document.getElementById('fullName').textContent = data.fullName;
+            document.getElementById('studentId').textContent = data.studentId;
+            document.getElementById('email').textContent = data.email;
+            document.getElementById('program').textContent = data.program;
+            document.getElementById('yearLevel').textContent = data.yearLevel;
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+/* Common Styles */
+.card {
+    background: white;
+    padding: 1rem;
+    margin: 0.5rem 0;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    margin: 0 10px;
+}
+
+.logout-btn {
+    padding: 8px 16px;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background-color: #c82333;
+}
+
+/* Dashboard Sections */
+section {
+    min-height: 200px;
+}
+
+section h2 {
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+/* Profile Page Styles */
+.profile-content {
+    padding: 20px;
+}
+
+.profile-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+}
+
+.profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.large-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 60px;
+    object-fit: cover;
+}
+
+.edit-profile-btn {
+    padding: 8px 16px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.detail-group {
+    margin-bottom: 15px;
+}
+
+.detail-group label {
+    display: block;
+    color: #666;
+    margin-bottom: 5px;
+    font-size: 0.9em;
+}
+
+.detail-group p {
+    margin: 0;
+    font-size: 1.1em;
+    color: #333;
+}
+
+/* Enrollment Page Styles */
+.enrollment-content {
+    padding: 20px;
+}
+
+.enrollment-status {
+    margin-bottom: 30px;
+}
+
+.status-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-top: 15px;
+}
+
+.status-info {
+    display: flex;
+    margin-bottom: 10px;
+}
+
+.status-info .label {
+    width: 100px;
+    color: #666;
+}
+
+.courses-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 15px;
+}
+
+.course-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+}
+
+.course-card h3 {
+    margin: 0 0 15px 0;
+    color: #333;
+}
+
+.course-info p {
+    margin: 8px 0;
+    color: #666;
+}
+
+/* Grades Page Styles */
+.grades-content {
+    padding: 20px;
+}
+
+.term-selector {
+    margin-bottom: 20px;
+}
+
+.term-selector select {
+    padding: 8px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    min-width: 200px;
+}
+
+.grades-overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.gpa-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+    text-align: center;
+}
+
+.gpa-card h3 {
+    margin: 0 0 10px 0;
+    color: #666;
+}
+
+.gpa-value {
+    font-size: 2em;
+    color: #007bff;
+    font-weight: bold;
+}
+
+.grades-chart-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-bottom: 30px;
+    height: 300px;
+}
+
+.grades-table {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+    overflow-x: auto;
+}
+
+.grades-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.grades-table th,
+.grades-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.grades-table th {
+    background-color: #f8f9fa;
+    color: #333;
+}
+
+/* Announcements Page Styles */
+.announcements-content {
+    padding: 20px;
+}
+
+.filters {
+    margin-bottom: 20px;
+}
+
+.filter-group {
+    display: inline-block;
+    margin-right: 20px;
+}
+
+.filter-group label {
+    margin-right: 8px;
+}
+
+.filter-group select {
+    padding: 8px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+}
+
+.announcement-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.announcement-card.important {
+    border-left: 4px solid #dc3545;
+}
+
+.announcement-card.academic {
+    border-left: 4px solid #007bff;
+}
+
+.announcement-card.events {
+    border-left: 4px solid #28a745;
+}
+
+.announcement-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.announcement-header h3 {
+    margin: 0;
+    color: #333;
+}
+
+.category-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    text-transform: capitalize;
+}
+
+.important .category-badge {
+    background-color: #dc3545;
+    color: white;
+}
+
+.academic .category-badge {
+    background-color: #007bff;
+    color: white;
+}
+
+.events .category-badge {
+    background-color: #28a745;
+    color: white;
+}
+
+.announcement-content {
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+.announcement-footer {
+    display: flex;
+    justify-content: space-between;
+    color: #666;
+    font-size: 0.9em;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    main {
+        grid-template-columns: 1fr;
+    }
+    
+    nav {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .user-info {
+        flex-direction: column;
+    }
+    
+    .profile-details,
+    .courses-list,
+    .grades-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .announcement-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .category-badge {
+        margin-top: 10px;
+    }
+
+    .announcement-footer {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .grades-table {
+        font-size: 0.9em;
+    }
+
+    .status-info {
+        flex-direction: column;
+    }
+
+    .status-info .label {
+        width: auto;
+        margin-bottom: 4px;
+    }
+}

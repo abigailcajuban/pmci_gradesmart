@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Grades Management - GradeSmart</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/dashboard-content.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="/images/logo.jpg" alt="GradeSmart Logo">
+            </div>
+            <nav class="nav-menu">
+                <a href="/dashboard/teacher" class="nav-item"><span>Dashboard</span></a>
+                <a href="/dashboard/teacher/schedule" class="nav-item"><span>Class Schedule</span></a>
+                <a href="/dashboard/teacher/grades" class="nav-item active"><span>Grades</span></a>
+                <a href="/dashboard/teacher/students" class="nav-item"><span>Student List</span></a>
+                <a href="/dashboard/teacher/announcements" class="nav-item"><span>Announcements</span></a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Grades Management</h1>
+                <div class="user-info">
+                    <span class="user-name" id="teacherName">Loading...</span>
+                    <a href="#" onclick="handleLogout()" class="logout-btn">Logout</a>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <div class="grades-container">
+                    <div class="grades-controls">
+                        <select id="classSelect" class="select-input">
+                            <option value="">Select Class</option>
+                        </select>
+                        <button class="btn primary" onclick="showInputGradesModal()">Input Grades</button>
+                    </div>
+                    <div class="grades-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Student ID</th>
+                                    <th>Midterm</th>
+                                    <th>Final</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gradesTableBody">
+                                <!-- Grades will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let tokenChecked = false;
+
+        // Authentication check on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            if (tokenChecked) return;
+            
+            const token = localStorage.getItem('token') || getCookie('token');
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+
+            try {
+                // Verify token and user role
+                const response = await fetch('/api/auth/verify', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (!data.valid || data.user.role !== 'teacher') {
+                    window.location.href = '/login';
+                    return;
+                }
+
+                // Set teacher name
+                document.getElementById('teacherName').textContent = data.user.name;
+                tokenChecked = true;
+                
+                // Initialize grades data
+                loadGradesData();
+                
+            } catch (error) {
+                console.error('Auth error:', error);
+            }
+        });
+
+        // Helper function to get cookie value
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+
+        // Logout function
+        function handleLogout(event) {
+            if (event) event.preventDefault();
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+            window.location.href = '/login';
+        }
+
+        // Load grades data
+        async function loadGradesData() {
+            try {
+                const token = localStorage.getItem('token') || getCookie('token');
+                const response = await fetch('/api/teacher/grades', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) throw new Error('Failed to load grades');
+                
+                const gradesData = await response.json();
+                displayGrades(gradesData);
+            } catch (error) {
+                console.error('Error loading grades:', error);
+                document.getElementById('gradesTableBody').innerHTML = 
+                    '<tr><td colspan="5" class="text-center">Failed to load grades. Please try again later.</td></tr>';
+            }
+        }
+
+        // Display grades data
+        function displayGrades(data) {
+            const gradesTableBody = document.getElementById('gradesTableBody');
+            if (!data || !data.length) {
+                gradesTableBody.innerHTML = '<tr><td colspan="5" class="text-center">No grades found</td></tr>';
+                return;
+            }
+            // Grades display logic will go here
+        }
+
+        // Show input grades modal
+        function showInputGradesModal() {
+            // Modal implementation will go here
+            console.log('Input grades modal should show here');
+        }
+    </script>
+    <script src="/js/dashboard-common.js"></script>
+    <script src="/js/teacher-dashboard.js"></script>
+    <script src="/js/dashboard-common.js"></script>
+    <script src="/js/teacher-dashboard.js"></script>
+</body>
+</html>

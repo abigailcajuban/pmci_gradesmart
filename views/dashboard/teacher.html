@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teacher Dashboard - GradeSmart</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/dashboard-content.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/static/js/dashboard-common.js"></script>
+    <script src="/static/js/teacher-dashboard.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="/images/logo.jpg" alt="GradeSmart Logo">
+            </div>
+            <nav class="nav-menu">
+                <a href="/dashboard/teacher" class="nav-item active"><span>Dashboard</span></a>
+                <a href="/dashboard/teacher/schedule" class="nav-item"><span>Class Schedule</span></a>
+                <a href="/dashboard/teacher/grades" class="nav-item"><span>Grades</span></a>
+                <a href="/dashboard/teacher/students" class="nav-item"><span>Student List</span></a>
+                <a href="/dashboard/teacher/announcements" class="nav-item"><span>Announcements</span></a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>Teacher Dashboard</h1>
+                </div>
+                <div class="user-profile">
+                    <span id="username"></span>
+                    <div class="avatar-circle" id="avatar"></div>
+                    <button class="logout-btn">Logout</button>
+                </div>
+
+                <style>
+                    .avatar-circle {
+                        width: 40px;
+                        height: 40px;
+                        background-color: #016815;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        color: white;
+                        font-size: 18px;
+                        font-weight: bold;
+                        margin: 0 10px;
+                    }
+                </style>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <!-- Quick Stats -->
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <h3>Total Students</h3>
+                        <p id="total-students">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Active Classes</h3>
+                        <p id="active-classes">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Pending Grades</h3>
+                        <p id="pending-grades">0</p>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3>Class Performance</h3>
+                        <canvas id="classPerformance"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Attendance Overview</h3>
+                        <canvas id="attendanceOverview"></canvas>
+                    </div>
+                </div>
+
+                <!-- Performance Trends -->
+                <div class="trends-container">
+                    <div class="chart-card full-width">
+                        <h3>Grade Distribution Trends</h3>
+                        <canvas id="gradeTrends"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bottom Sections -->
+                <div class="bottom-container">
+                    <div class="section-card">
+                        <h3>Recent Submissions</h3>
+                        <div id="recent-submissions" class="scrollable-content"></div>
+                    </div>
+                    <div class="section-card">
+                        <h3>Upcoming Assessments</h3>
+                        <div id="upcoming-assessments" class="scrollable-content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/dashboard-common.js"></script>
+    <script src="/js/teacher-dashboard.js"></script>
+    <script>
+        // Check authentication on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('token') || getCookie('token');
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+
+            // Get user info and verify it's a teacher
+            fetch('/api/auth/verify', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (!data.user || data.user.role !== 'teacher') {
+                    window.location.href = '/login';
+                }
+            })
+            .catch(() => {
+                window.location.href = '/login';
+            });
+        });
+
+        // Logout function
+        async function handleLogout() {
+            // Clear local storage
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            
+            // Clear the auth cookie
+            document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+            
+            // Redirect to login page
+            window.location.href = '/login';
+        }
+
+        // Initialize teacher-specific dashboard features
+        async function updateDashboardContent(data) {
+            const classesList = document.getElementById('classes-list');
+            const studentsList = document.getElementById('students-list');
+            const gradeManagement = document.getElementById('grade-management');
+
+            if (data.classes) {
+                classesList.innerHTML = data.classes.length ? 
+                    data.classes.map(c => `<div class="class-item">${c.name}</div>`).join('') :
+                    '<p>No classes yet</p>';
+            }
+
+            if (data.students) {
+                studentsList.innerHTML = data.students.length ?
+                    data.students.map(s => `<div class="student-item">${s.name}</div>`).join('') :
+                    '<p>No students assigned</p>';
+            }
+        }
+
+        // Handle add class button
+        document.getElementById('add-class-btn').addEventListener('click', () => {
+            // Add class functionality here
+            console.log('Add class clicked');
+        });
+    </script>
+</body>
+</html>

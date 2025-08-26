@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Users - GradeSmart</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="/css/admin-dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="/images/logo.jpg" alt="GradeSmart Logo">
+            </div>
+            <nav class="nav-menu">
+                                <a href="/admin" class="nav-item
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/dashboard/admin/users" class="nav-item active">
+                    <i class="fas fa-users"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="/dashboard/admin/grades" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Grade Monitoring</span>
+                </a>
+                <a href="/dashboard/admin/academic" class="nav-item">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Academic Management</span>
+                </a>
+                <a href="/dashboard/admin/requests" class="nav-item">
+                    <i class="fas fa-tasks"></i>
+                    <span>Request Management</span>
+                </a>
+                <a href="/dashboard/admin/announcements" class="nav-item">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Create Announcements</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>Manage Users</h1>
+                </div>
+                <div class="user-profile">
+                    <span id="username"></span>
+                    <div class="avatar-circle" id="avatar"></div>
+                    <button class="logout-btn">Logout</button>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2>User Management</h2>
+                        <button class="add-user-btn">
+                            <i class="fas fa-plus"></i> Add New User
+                        </button>
+                    </div>
+                    <div class="users-table-container">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users will be loaded here dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/dashboard-common.js"></script>
+    <script src="/static/js/admin-users.js"></script>
+</body>
+</html>

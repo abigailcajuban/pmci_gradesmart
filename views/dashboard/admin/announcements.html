@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Announcements - GradeSmart</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="/css/admin-dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="/images/logo.jpg" alt="GradeSmart Logo">
+            </div>
+            <nav class="nav-menu">
+                <a href="/admin" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/admin/users" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="/admin/grades" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Grade Monitoring</span>
+                </a>
+                <a href="/admin/academic" class="nav-item">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Academic Management</span>
+                </a>
+                <a href="/admin/requests" class="nav-item">
+                    <i class="fas fa-tasks"></i>
+                    <span>Request Management</span>
+                </a>
+                <a href="/admin/announcements" class="nav-item active">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Create Announcements</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>Create Announcements</h1>
+                </div>
+                <div class="user-profile">
+                    <span id="username"></span>
+                    <div class="avatar-circle" id="avatar"></div>
+                    <button class="logout-btn">Logout</button>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <!-- Create Announcement Form -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2>New Announcement</h2>
+                    </div>
+                    <div class="announcement-form">
+                        <div class="form-group">
+                            <label for="title">Title</label>
+                            <input type="text" id="title" class="form-control" placeholder="Enter announcement title">
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" class="form-control">
+                                <option value="">Select category</option>
+                                <option value="academic">Academic</option>
+                                <option value="event">Event</option>
+                                <option value="important">Important Notice</option>
+                                <option value="general">General</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="target">Target Audience</label>
+                            <select id="target" class="form-control" multiple>
+                                <option value="all">All Users</option>
+                                <option value="students">Students</option>
+                                <option value="teachers">Teachers</option>
+                                <option value="admins">Administrators</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="content">Announcement Content</label>
+                            <textarea id="content" class="form-control" rows="6" placeholder="Enter your announcement content"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="attachment">Attachments</label>
+                            <input type="file" id="attachment" class="form-control" multiple>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn-secondary">Save Draft</button>
+                            <button class="btn-primary">Publish Announcement</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Announcements -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2>Recent Announcements</h2>
+                        <div class="header-actions">
+                            <select class="status-filter">
+                                <option value="all">All</option>
+                                <option value="published">Published</option>
+                                <option value="draft">Draft</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="announcements-list" id="recentAnnouncements">
+                        <!-- Announcements will be loaded here dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/dashboard-common.js"></script>
+    <script src="/static/js/admin-announcements.js"></script>
+</body>
+</html>

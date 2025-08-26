@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Academic Management - GradeSmart</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="/css/admin-dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="/images/logo.jpg" alt="GradeSmart Logo">
+            </div>
+            <nav class="nav-menu">
+                <a href="/admin" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/admin/users" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="/admin/grades" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Grade Monitoring</span>
+                </a>
+                <a href="/admin/academic" class="nav-item active">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Academic Management</span>
+                </a>
+                <a href="/admin/requests" class="nav-item">
+                    <i class="fas fa-tasks"></i>
+                    <span>Request Management</span>
+                </a>
+                <a href="/admin/announcements" class="nav-item">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Create Announcements</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>Academic Management</h1>
+                </div>
+                <div class="user-profile">
+                    <span id="username"></span>
+                    <div class="avatar-circle" id="avatar"></div>
+                    <button class="logout-btn">Logout</button>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <button class="action-btn">
+                        <i class="fas fa-plus"></i>
+                        Add Course
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-book"></i>
+                        Manage Subjects
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-calendar"></i>
+                        Academic Calendar
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-cog"></i>
+                        Settings
+                    </button>
+                </div>
+
+                <!-- Courses Section -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2>Active Courses</h2>
+                        <div class="header-actions">
+                            <input type="search" placeholder="Search courses..." class="search-input">
+                            <button class="filter-btn">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                        </div>
+                    </div>
+                    <div class="courses-grid">
+                        <!-- Course cards will be loaded here dynamically -->
+                    </div>
+                </div>
+
+                <!-- Academic Calendar -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2>Academic Calendar</h2>
+                        <button class="add-event-btn">
+                            <i class="fas fa-plus"></i> Add Event
+                        </button>
+                    </div>
+                    <div class="calendar-container">
+                        <!-- Calendar will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Department Management -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2>Departments</h2>
+                    </div>
+                    <div class="departments-table-container">
+                        <table class="departments-table">
+                            <thead>
+                                <tr>
+                                    <th>Department Name</th>
+                                    <th>Head</th>
+                                    <th>Total Courses</th>
+                                    <th>Total Students</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="departmentsTableBody">
+                                <!-- Departments will be loaded here dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/dashboard-common.js"></script>
+    <script src="/static/js/admin-academic.js"></script>
+</body>
+</html>

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - GradeSmart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f8f9fa, #ffffff);
+      padding: 2rem;
+      color: #333;
+    }
+
+    .page-container {
+      display: flex;
+      width: 100%;
+      max-width: 1100px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      overflow: hidden;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .left-section {
+      width: 40%;
+      background: linear-gradient(135deg, #016815, #04a324);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem;
+      text-align: center;
+    }
+
+    .brand-container {
+      max-width: 300px;
+    }
+
+    .brand-image {
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 1.5rem;
+      background: white;
+      border-radius: 50%;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+
+    .brand-image img { width: 100%; height: 100%; object-fit: contain; }
+
+    .brand-text h2 { font-size: 2rem; font-weight: 600; margin-bottom: 0.8rem; }
+    .brand-text p { font-size: 1.1rem; opacity: 0.9; }
+
+    .right-section {
+      width: 60%;
+      padding: 3rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #fff;
+    }
+
+    .register-container {
+      width: 100%;
+      max-width: 450px;
+    }
+
+    .register-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .logo-container {
+      width: 90px;
+      height: 90px;
+      background: #fff;
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      padding: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .logo-container img { width: 100%; height: 100%; object-fit: contain; }
+
+    .register-header h2 { font-size: 1.8rem; margin-bottom: 0.3rem; color: #2d3a4b; }
+    .register-header p { font-size: 0.95rem; color: #666; }
+
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 0.4rem;
+      color: #333;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: #016815;
+      box-shadow: 0 0 0 3px rgba(1,104,21,0.15);
+    }
+
+    select.form-control {
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 1em;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.9rem;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(45deg, #016815, #04a324);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s ease;
+      margin-top: 1rem;
+    }
+
+    button:hover {
+      background: linear-gradient(45deg, #04a324, #016815);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(1,104,21,0.25);
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .login-link a { color: #016815; font-weight: 600; text-decoration: none; }
+    .login-link a:hover { text-decoration: underline; }
+
+    .error { color: #d32f2f; text-align: center; margin-top: 1rem; }
+    .success { color: #388e3c; text-align: center; margin-top: 1rem; }
+    
+    .otp-section { display: none; margin-top: 1rem; }
+    .otp-input { text-align: center; letter-spacing: 0.3rem; font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <!-- Left Section -->
+    <div class="left-section">
+      <div class="brand-container">
+        <div class="brand-image"><img src="/images/logo.jpg" alt="GradeSmart Logo"></div>
+        <div class="brand-text">
+          <h2>GradeSmart</h2>
+          <p>Manage your academics with ease and confidence</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Section -->
+    <div class="right-section">
+      <div class="register-container">
+        <div class="register-header">
+          <div class="logo-container"><img src="/images/logo.jpg" alt="Logo"></div>
+          <h2>Sign Up</h2>
+          <p>Create your GradeSmart account in 3 easy steps</p>
+        </div>
+
+        <form id="registerForm">
+          <div class="form-group">
+            <label for="userType">Select Your Role</label>
+            <select id="userType" name="userType" class="form-control" required>
+              <option value="">Choose your role</option>
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" name="fullName" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">School Email</label>
+            <input type="email" id="email" name="email" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-control" minlength="8" required>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" minlength="8" required>
+          </div>
+
+          <div class="form-group otp-section">
+            <label for="otp">Enter OTP sent to your email</label>
+            <input type="text" id="otp" name="otp" class="form-control otp-input" maxlength="6">
+            <p id="otpTimer"></p>
+            <button type="button" id="resendOTP" disabled style="background:#fff;color:#016815;border:1px solid #016815;">Resend OTP</button>
+          </div>
+
+          <button type="button" id="sendOTPButton">Send OTP</button>
+          <button type="submit" id="registerButton" style="display:none;">Create Account</button>
+
+          <div id="errorMsg" class="error"></div>
+          <div id="successMsg" class="success"></div>
+
+          <div class="login-link">
+            Already have an account? <a href="/login.html">Login here</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script>
+const form = document.getElementById('registerForm');
+const errorMsg = document.getElementById('errorMsg');
+const successMsg = document.getElementById('successMsg');
+
+function showError(message) {
+    errorMsg.textContent = message;
+    errorMsg.style.display = 'block';
+    successMsg.style.display = 'none';
+}
+
+function showSuccess(message) {
+    successMsg.textContent = message;
+    successMsg.style.display = 'block';
+    errorMsg.style.display = 'none';
+}
+
+let otpRequestTime = null;
+let otpTimer = null;
+
+function updateOTPTimer() {
+    const timerElement = document.getElementById('otpTimer');
+    const resendButton = document.getElementById('resendOTP');
+    if (!otpRequestTime) return;
+
+    const now = new Date().getTime();
+    const timeLeft = Math.max(0, Math.floor((otpRequestTime + 60000 - now) / 1000));
+
+    if (timeLeft > 0) {
+        timerElement.textContent = `Resend OTP in ${timeLeft} seconds`;
+        resendButton.disabled = true;
+    } else {
+        timerElement.textContent = '';
+        resendButton.disabled = false;
+        clearInterval(otpTimer);
+    }
+}
+
+// Handle Send OTP
+document.getElementById('sendOTPButton').addEventListener('click', async function () {
+    const userType = document.getElementById('userType').value;
+    const fullName = document.getElementById('fullName').value.trim();
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    // Validation
+    if (!userType || !fullName || !username || !email || !password || !confirmPassword) {
+        showError('Please fill in all fields');
+        return;
+    }
+
+    if (username.length < 3) {
+        showError('Username must be at least 3 characters long');
+        return;
+    }
+
+    if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+        showError('Username can only contain letters, numbers, and underscores');
+        return;
+    }
+
+    if (password.length < 8) {
+        showError('Password must be at least 8 characters long');
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        showError('Passwords do not match');
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/auth/send-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: email,
+                userType: userType,
+                username: username,
+                name: fullName
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            showSuccess('OTP sent to your email');
+            document.querySelector('.otp-section').style.display = 'block';
+            document.getElementById('sendOTPButton').style.display = 'none';
+            document.getElementById('registerButton').style.display = 'block';
+
+            otpRequestTime = new Date().getTime();
+            updateOTPTimer();
+            otpTimer = setInterval(updateOTPTimer, 1000);
+        } else {
+            showError(data.error || 'Failed to send OTP');
+        }
+    } catch (err) {
+        console.error('Error:', err);
+        showError('Failed to send OTP. Please try again.');
+    }
+});
+
+// Handle Resend OTP
+document.getElementById('resendOTP').addEventListener('click', async function () {
+    const email = document.getElementById('email').value.trim();
+    const userType = document.getElementById('userType').value;
+    const fullName = document.getElementById('fullName').value.trim();
+
+    try {
+        const response = await fetch('/api/auth/send-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: email,
+                userType: userType,
+                name: fullName
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            showSuccess('New OTP sent to your email');
+            otpRequestTime = new Date().getTime();
+            updateOTPTimer();
+            otpTimer = setInterval(updateOTPTimer, 1000);
+        } else {
+            showError(data.error || 'Failed to send OTP');
+        }
+    } catch (err) {
+        console.error('Error:', err);
+        showError('Failed to send OTP. Please try again.');
+    }
+});
+
+// Handle Form Submission
+form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const userType = document.getElementById('userType').value;
+    const fullName = document.getElementById('fullName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const otp = document.getElementById('otp').value.trim();
+    const username = document.getElementById('username').value.trim();
+
+    // Validation
+    if (!userType || !fullName || !email || !password || !otp) {
+        showError('Please fill in all fields including OTP');
+        return;
+    }
+
+    if (password.length < 8) {
+        showError('Password must be at least 8 characters long');
+        return;
+    }
+
+    if (!otp) {
+        showError('Please enter the OTP sent to your email');
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: fullName,
+                username: username,
+                email: email,
+                password: password,
+                role: userType,
+                otp: otp
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            showSuccess('Registration successful! Redirecting to login...');
+            setTimeout(() => {
+                window.location.href = '/login.html';
+            }, 2000);
+        } else {
+            showError(data.error || 'Registration failed');
+        }
+    } catch (err) {
+        console.error('Error:', err);
+        showError('Registration failed. Please try again.');
+    }
+});
+</script>
+</body>
+</html>
