@@ -4,7 +4,11 @@
     <title>Class Schedule - GradeSmart</title>
     <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="/css/schedule.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="/js/teacher-profile.js"></script>
+    <link rel="stylesheet" href="/css/teacher-dashboard-new.css">
 </head>
 <body>
     <div class="dashboard-container">
@@ -24,23 +28,44 @@
 
         <!-- Main Content -->
         <main class="main-content">
-            <header class="content-header">
-                <h1>Class Schedule</h1>
-                <div class="user-info">
-                    <span class="user-name" id="teacherName">Loading...</span>
-                    <a href="#" onclick="handleLogout()" class="logout-btn">Logout</a>
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>Class Schedule</h1>
+                </div>
+                <div class="user-profile">
+                    <div class="avatar-circle" id="avatar">T</div>
+                    <button class="logout-btn">Logout</button>
+                </div>
+
+                <!-- Logout Confirmation Modal -->
+                <div id="logoutModal" class="modal">
+                    <div class="modal-content">
+                        <h2>Confirm Logout</h2>
+                        <p>Are you sure you want to log out?</p>
+                        <div class="modal-buttons">
+                            <button class="confirm-logout">Yes, Log out</button>
+                            <button class="cancel-logout">Cancel</button>
+                        </div>
+                    </div>
                 </div>
             </header>
 
-            <div class="content-body">
+            <div class="dashboard-content">
                 <div class="schedule-container">
-                    <div class="schedule-controls">
-                        <button class="btn primary" onclick="showAddScheduleModal()">Add Class Schedule</button>
+                    <div class="schedule-header">
+                        <div class="schedule-controls">
+                            <button class="btn primary" onclick="showAddScheduleModal()">
+                                <span class="material-icons">add</span>
+                                Add Class Schedule
+                            </button>
+                        </div>
                     </div>
                     <div class="schedule-grid" id="scheduleGrid">
                         <!-- Schedule will be populated here -->
                         <div class="schedule-placeholder">
-                            Loading schedule...
+                            <span class="material-icons" style="font-size: 48px; margin-bottom: 1rem;">event_busy</span>
+                            <p>No class schedules found</p>
+                            <p style="font-size: 0.9rem; margin-top: 0.5rem;">Click "Add Class Schedule" to create one</p>
                         </div>
                     </div>
                 </div>
@@ -48,62 +73,53 @@
         </main>
     </div>
 
+    <!-- Add/Edit Schedule Modal -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Add Class Schedule</h2>
+                <button class="close-btn" onclick="hideModal()">&times;</button>
+            </div>
+            <form id="scheduleForm" onsubmit="handleSubmit(event)">
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" name="subject" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="section">Section</label>
+                    <input type="text" id="section" name="section" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="room">Room</label>
+                    <input type="text" id="room" name="room" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="day">Day</label>
+                    <select id="day" name="day" class="form-control" required>
+                        <option value="Monday">Monday</option>
+                        <option value="Tuesday">Tuesday</option>
+                        <option value="Wednesday">Wednesday</option>
+                        <option value="Thursday">Thursday</option>
+                        <option value="Friday">Friday</option>
+                        <option value="Saturday">Saturday</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="startTime">Start Time</label>
+                    <input type="time" id="startTime" name="startTime" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="endTime">End Time</label>
+                    <input type="time" id="endTime" name="endTime" class="form-control" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <button type="submit" class="btn primary" style="width: 100%;">Save Schedule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
-        let tokenChecked = false;
-
-        // Authentication check on page load
-        document.addEventListener('DOMContentLoaded', async function() {
-            if (tokenChecked) return;
-            
-            const token = localStorage.getItem('token') || getCookie('token');
-            if (!token) {
-                window.location.href = '/login';
-                return;
-            }
-
-            try {
-                // Verify token and user role
-                const response = await fetch('/api/auth/verify', {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
-                
-                const data = await response.json();
-                
-                if (!data.valid || data.user.role !== 'teacher') {
-                    window.location.href = '/login';
-                    return;
-                }
-
-                // Set teacher name
-                document.getElementById('teacherName').textContent = data.user.name;
-                tokenChecked = true;
-                
-                // Initialize schedule data
-                loadScheduleData();
-                
-            } catch (error) {
-                console.error('Auth error:', error);
-            }
-        });
-
-        // Helper function to get cookie value
-        function getCookie(name) {
-            const value = `; ${document.cookie}`;
-            const parts = value.split(`; ${name}=`);
-            if (parts.length === 2) return parts.pop().split(';').shift();
-        }
-
-        // Logout function
-        function handleLogout(event) {
-            if (event) event.preventDefault();
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-            window.location.href = '/login';
-        }
-
         // Load schedule data
         async function loadScheduleData() {
             try {
@@ -129,7 +145,12 @@
         function displaySchedule(data) {
             const scheduleGrid = document.getElementById('scheduleGrid');
             if (!data || !data.length) {
-                scheduleGrid.innerHTML = '<div class="schedule-placeholder">No schedule entries found</div>';
+                scheduleGrid.innerHTML = `
+                    <div class="schedule-placeholder">
+                        <span class="material-icons" style="font-size: 48px; margin-bottom: 1rem;">event_busy</span>
+                        <p>No class schedules found</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">Click "Add Class Schedule" to create one</p>
+                    </div>`;
                 return;
             }
             // Schedule display logic will go here
@@ -137,13 +158,21 @@
 
         // Show add schedule modal
         function showAddScheduleModal() {
-            // Modal implementation will go here
-            console.log('Add schedule modal should show here');
+            const modal = document.getElementById('scheduleModal');
+            if (modal) modal.classList.add('active');
         }
+
+        // Hide modal
+        function hideModal() {
+            const modal = document.getElementById('scheduleModal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        // Initialize page after authentication
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load initial data after authentication is verified
+            loadScheduleData();
+        });
     </script>
-    <script src="/js/dashboard-common.js"></script>
-    <script src="/js/teacher-dashboard.js"></script>
-    <script src="/js/dashboard-common.js"></script>
-    <script src="/js/teacher-dashboard.js"></script>
 </body>
 </html>

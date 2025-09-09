@@ -3,11 +3,12 @@
 <head>
     <title>Teacher Dashboard - GradeSmart</title>
     <link rel="stylesheet" href="/css/dashboard.css">
-    <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="/css/teacher-dashboard-new.css">
+    <link rel="stylesheet" href="/css/teacher-nav.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="/static/js/dashboard-common.js"></script>
-    <script src="/static/js/teacher-dashboard.js"></script>
+
 </head>
 <body>
     <div class="dashboard-container">
@@ -33,25 +34,24 @@
                     <h1>Teacher Dashboard</h1>
                 </div>
                 <div class="user-profile">
-                    <span id="username"></span>
-                    <div class="avatar-circle" id="avatar"></div>
-                    <button class="logout-btn">Logout</button>
+                    <div class="avatar-circle" id="avatar">T</div>
+                    <button class="logout-btn" onclick="showLogoutModal()">
+                        Logout
+                    </button>
                 </div>
+            </header>
 
-                <style>
-                    .avatar-circle {
-                        width: 40px;
-                        height: 40px;
-                        background-color: #016815;
-                        border-radius: 50%;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        color: white;
-                        font-size: 18px;
-                        font-weight: bold;
-                        margin: 0 10px;
-                    }
+            <!-- Logout Confirmation Modal -->
+            <div id="logoutModal" class="modal">
+                <div class="modal-content">
+                    <h2>Confirm Logout</h2>
+                    <p>Are you sure you want to log out?</p>
+                    <div class="modal-buttons">
+                        <button class="confirm-logout">Yes, Log out</button>
+                        <button class="cancel-logout">Cancel</button>
+                    </div>
+                </div>
+                </div>
                 </style>
             </header>
 
@@ -85,14 +85,6 @@
                     </div>
                 </div>
 
-                <!-- Performance Trends -->
-                <div class="trends-container">
-                    <div class="chart-card full-width">
-                        <h3>Grade Distribution Trends</h3>
-                        <canvas id="gradeTrends"></canvas>
-                    </div>
-                </div>
-
                 <!-- Bottom Sections -->
                 <div class="bottom-container">
                     <div class="section-card">
@@ -108,18 +100,21 @@
         </div>
     </div>
 
-    <script src="/js/dashboard-common.js"></script>
-    <script src="/js/teacher-dashboard.js"></script>
     <script>
-        // Check authentication on page load
         document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('logoutModal');
+            const logoutBtn = document.querySelector('.logout-btn');
+            const confirmLogoutBtn = document.querySelector('.confirm-logout');
+            const cancelLogoutBtn = document.querySelector('.cancel-logout');
+            
+            // Check authentication
             const token = localStorage.getItem('token') || getCookie('token');
             if (!token) {
-                window.location.href = '/login';
+                window.location.href = '/';
                 return;
             }
 
-            // Get user info and verify it's a teacher
+            // Verify token and user role
             fetch('/api/auth/verify', {
                 headers: {
                     'Authorization': `Bearer ${token}`
@@ -127,52 +122,113 @@
             })
             .then(res => res.json())
             .then(data => {
-                if (!data.user || data.user.role !== 'teacher') {
-                    window.location.href = '/login';
+                if (!data.valid || data.user.role !== 'teacher') {
+                    window.location.href = '/';
+                    return;
                 }
+                // Set avatar initial
+                const name = data.user.name;
+                const lastNameInitial = name.split(' ').pop()[0];
+                document.getElementById('avatar').textContent = lastNameInitial;
+
+                // Initialize dashboard data
+                initializeDashboard();
             })
             .catch(() => {
-                window.location.href = '/login';
+                window.location.href = '/';
             });
-        });
 
-        // Logout function
-        async function handleLogout() {
-            // Clear local storage
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            
-            // Clear the auth cookie
-            document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-            
-            // Redirect to login page
-            window.location.href = '/login';
-        }
-
-        // Initialize teacher-specific dashboard features
-        async function updateDashboardContent(data) {
-            const classesList = document.getElementById('classes-list');
-            const studentsList = document.getElementById('students-list');
-            const gradeManagement = document.getElementById('grade-management');
-
-            if (data.classes) {
-                classesList.innerHTML = data.classes.length ? 
-                    data.classes.map(c => `<div class="class-item">${c.name}</div>`).join('') :
-                    '<p>No classes yet</p>';
+            // Setup logout handlers
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    modal.classList.add('active');
+                });
             }
 
-            if (data.students) {
-                studentsList.innerHTML = data.students.length ?
-                    data.students.map(s => `<div class="student-item">${s.name}</div>`).join('') :
-                    '<p>No students assigned</p>';
+            if (cancelLogoutBtn) {
+                cancelLogoutBtn.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    modal.classList.remove('active');
+                });
             }
+
+            if (confirmLogoutBtn) {
+                confirmLogoutBtn.addEventListener('click', async function(event) {
+                    event.preventDefault();
+                    try {
+                        // Clear local storage
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('user');
+                        // Clear cookies
+                        document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                        // Redirect to login page
+                        window.location.href = '/';
+                    } catch (error) {
+                        console.error('Error during logout:', error);
+                    }
+                });
+            }
+        });
+
+        // Helper function to get cookie value
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
         }
 
-        // Handle add class button
-        document.getElementById('add-class-btn').addEventListener('click', () => {
-            // Add class functionality here
-            console.log('Add class clicked');
-        });
+        // Initialize dashboard data
+        function initializeDashboard() {
+            // Initialize charts
+            initializeClassPerformanceChart();
+            initializeAttendanceChart();
+        }
+
+        function initializeClassPerformanceChart() {
+            const ctx = document.getElementById('classPerformance').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Class A', 'Class B', 'Class C', 'Class D'],
+                    datasets: [{
+                        label: 'Average Grade',
+                        data: [85, 78, 92, 88],
+                        backgroundColor: '#4CAF50',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeAttendanceChart() {
+            const ctx = document.getElementById('attendanceOverview').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Present', 'Absent', 'Late'],
+                    datasets: [{
+                        data: [75, 15, 10],
+                        backgroundColor: [
+                            '#4CAF50',
+                            '#f44336',
+                            '#ffc107'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+        }
     </script>
 </body>
 </html>

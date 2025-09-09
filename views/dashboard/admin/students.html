@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management - GradeSmart</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/dashboard-content.css">
+    <link rel="stylesheet" href="/static/css/admin-dashboard.css">
+    <link rel="stylesheet" href="/static/css/admin-nav.css">
+    <link rel="stylesheet" href="/static/css/admin-students.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="/static/js/dashboard-common.js"></script>
+    <script src="/static/js/admin-dashboard.js"></script>
+    <script src="/static/js/admin-students.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="/static/images/logo.jpg" alt="GradeSmart Logo">
+            </div>
+            <nav class="nav-menu">
+                <a href="/dashboard/admin" class="nav-item">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/dashboard/admin/students" class="nav-item active">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>Student Management</span>
+                </a>
+                <a href="/dashboard/admin/users" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="/dashboard/admin/grades" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Grade Monitoring</span>
+                </a>
+                <a href="/dashboard/admin/academic" class="nav-item">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Academic Management</span>
+                </a>
+                <a href="/dashboard/admin/requests" class="nav-item">
+                    <i class="fas fa-tasks"></i>
+                    <span>Request Management</span>
+                </a>
+                <a href="/dashboard/admin/announcements" class="nav-item">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Create Announcements</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>Student Management</h1>
+                </div>
+                <div class="user-profile">
+                    <span id="welcomeMessage"></span>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <div class="filter-group">
+                        <select id="educationLevel" onchange="updateGradeLevels()">
+                            <option value="">Select Education Level</option>
+                            <option value="Preschool">Preschool</option>
+                            <option value="Elementary">Elementary</option>
+                            <option value="Junior High School">Junior High School</option>
+                            <option value="Senior High School">Senior High School</option>
+                        </select>
+                        <select id="gradeLevel">
+                            <option value="">Select Grade Level</option>
+                        </select>
+                        <select id="section">
+                            <option value="">Select Section</option>
+                        </select>
+                        <input type="text" id="searchStudent" placeholder="Search student...">
+                        <button class="btn-primary" onclick="searchStudents()">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn-import" onclick="showImportModal()">
+                            <i class="fas fa-file-import"></i> Import Students
+                        </button>
+                        <button class="btn-export" onclick="exportStudents()">
+                            <i class="fas fa-file-export"></i> Export Students
+                        </button>
+                        <button class="btn-success" onclick="showAddStudentModal()">
+                            <i class="fas fa-plus"></i> Add New Student
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <h3>Total Students</h3>
+                        <p id="totalStudents">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Active Students</h3>
+                        <p id="activeStudents">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>New Enrollees</h3>
+                        <p id="newEnrollees">0</p>
+                    </div>
+                </div>
+
+                <!-- Students Table -->
+                <div class="table-container">
+                    <table class="students-table">
+                        <thead>
+                            <tr>
+                                <th>Student Number</th>
+                                <th>Name</th>
+                                <th>Grade Level</th>
+                                <th>Section</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                            <!-- Student data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Student Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modalTitle">Add New Student</h2>
+            <form id="studentForm">
+                <div class="form-grid">
+                    <!-- Personal Information -->
+                    <div class="form-section">
+                        <h3>Personal Information</h3>
+                        <div class="form-group">
+                            <label for="first_name">First Name*</label>
+                            <input type="text" id="first_name" name="first_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="middle_name">Middle Name</label>
+                            <input type="text" id="middle_name" name="middle_name">
+                        </div>
+                        <div class="form-group">
+                            <label for="last_name">Last Name*</label>
+                            <input type="text" id="last_name" name="last_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="chinese_name">Chinese Name</label>
+                            <input type="text" id="chinese_name" name="chinese_name" placeholder="Enter Chinese name">
+                        </div>
+                        <div class="form-group">
+                            <label for="suffix">Suffix</label>
+                            <input type="text" id="suffix" name="suffix">
+                        </div>
+                        <div class="form-group">
+                            <label for="gender">Gender*</label>
+                            <select id="gender" name="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="dateOfBirth">Date of Birth*</label>
+                            <input type="date" id="dateOfBirth" name="dateOfBirth" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="placeOfBirth">Place of Birth*</label>
+                            <input type="text" id="placeOfBirth" name="placeOfBirth" required>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information -->
+                    <div class="form-section">
+                        <h3>Contact Information</h3>
+                        <div class="form-group">
+                            <label for="address">Address*</label>
+                            <textarea id="address" name="address" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="contactNumber">Contact Number</label>
+                            <input type="tel" id="contactNumber" name="contactNumber">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email">
+                        </div>
+                    </div>
+
+                    <!-- Educational Information -->
+                    <div class="form-section">
+                        <h3>Educational Information</h3>
+                        <div class="form-group">
+                            <label for="modalEducationLevel">Education Level*</label>
+                            <select id="modalEducationLevel" name="educationLevel" required onchange="updateModalGradeLevels()">
+                                <option value="">Select Education Level</option>
+                                <option value="Preschool">Preschool</option>
+                                <option value="Elementary">Elementary</option>
+                                <option value="Junior High School">Junior High School</option>
+                                <option value="Senior High School">Senior High School</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="modalGradeLevel">Grade Level*</label>
+                            <select id="modalGradeLevel" name="gradeLevel" required>
+                                <option value="">Select Grade Level</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="modalSection">Section*</label>
+                            <select id="modalSection" name="section" required>
+                                <option value="">Select Section</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="academicYear">Academic Year*</label>
+                            <input type="text" id="academicYear" name="academicYear" required>
+                        </div>
+                    </div>
+
+                    <!-- Parent/Guardian Information -->
+                    <div class="form-section">
+                        <h3>Parent/Guardian Information</h3>
+                        <div class="form-group">
+                            <label for="fatherName">Father's Name</label>
+                            <input type="text" id="fatherName" name="fatherName">
+                        </div>
+                        <div class="form-group">
+                            <label for="fatherContact">Father's Contact</label>
+                            <input type="tel" id="fatherContact" name="fatherContact">
+                        </div>
+                        <div class="form-group">
+                            <label for="motherName">Mother's Name</label>
+                            <input type="text" id="motherName" name="motherName">
+                        </div>
+                        <div class="form-group">
+                            <label for="motherContact">Mother's Contact</label>
+                            <input type="tel" id="motherContact" name="motherContact">
+                        </div>
+                        <div class="form-group">
+                            <label for="guardianName">Guardian's Name*</label>
+                            <input type="text" id="guardianName" name="guardianName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="guardianRelationship">Relationship to Student*</label>
+                            <input type="text" id="guardianRelationship" name="guardianRelationship" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="guardianContact">Guardian's Contact*</label>
+                            <input type="tel" id="guardianContact" name="guardianContact" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">Save Student</button>
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div id="importModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeImportModal()">&times;</span>
+            <h2>Import Students</h2>
+            <div class="import-section">
+                <div class="template-download">
+                    <h3>1. Download Template</h3>
+                    <p>Download the Excel template and fill in the student information:</p>
+                    <button class="btn-download" onclick="downloadTemplate()">
+                        <i class="fas fa-download"></i> Download Template
+                    </button>
+                </div>
+                <div class="file-upload">
+                    <h3>2. Upload Filled Template</h3>
+                    <p>Select your filled Excel file to import:</p>
+                    <form id="importForm" enctype="multipart/form-data">
+                        <div class="upload-area" id="uploadArea">
+                            <input type="file" id="excelFile" name="excelFile" accept=".xlsx, .xls" hidden>
+                            <div class="upload-prompt">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Drag & Drop your Excel file here or click to browse</p>
+                            </div>
+                        </div>
+                        <div id="uploadStatus" class="upload-status" style="display: none;">
+                            <p>Selected file: <span id="fileName"></span></p>
+                            <button type="button" class="btn-remove" onclick="removeFile()">
+                                <i class="fas fa-times"></i> Remove
+                            </button>
+                        </div>
+                        <div class="import-options">
+                            <label>
+                                <input type="checkbox" id="skipExisting" name="skipExisting" checked>
+                                Skip existing students (based on student number)
+                            </label>
+                            <label>
+                                <input type="checkbox" id="updateExisting" name="updateExisting">
+                                Update existing students
+                            </label>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-submit">
+                                <i class="fas fa-file-import"></i> Import Students
+                            </button>
+                            <button type="button" class="btn-cancel" onclick="closeImportModal()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Progress Modal -->
+    <div id="importProgressModal" class="modal">
+        <div class="modal-content">
+            <h2>Importing Students</h2>
+            <div class="progress-section">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+                <p id="progressStatus">Processing...</p>
+                <p id="progressDetails"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/dashboard-common.js"></script>
+    <script src="/static/js/admin-dashboard.js"></script>
+    <script src="/static/js/admin-students.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</body>
+</html>

@@ -5,178 +5,227 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Register - GradeSmart</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    /* Reset */
+* { 
+  margin: 0; 
+  padding: 0; 
+  box-sizing: border-box; 
+}
 
-    body {
-      font-family: 'Poppins', sans-serif;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #f8f9fa, #ffffff);
-      padding: 2rem;
-      color: #333;
-    }
+body {
+  font-family: 'Poppins', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  background: #0c3b1d; /* dark green frame */
+  overflow: hidden; /* prevent body scroll */
+}
 
-    .page-container {
-      display: flex;
-      width: 100%;
-      max-width: 1100px;
-      background: white;
-      border-radius: 16px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
-      overflow: hidden;
-      animation: fadeIn 0.6s ease-out;
-    }
+.page-container {
+  display: flex;
+  width: 100%;
+  height: 100vh; /* lock to full height */
+  overflow: hidden;
+}
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+/* Left Section - Fixed School Image */
+.left-section {
+  flex: 1.2;
+  background: url('/images/pmci-bg.png') center center / cover no-repeat;
+  position: fixed;   /* ✅ stays fixed */
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 60%;        /* adjust width */
+}
 
-    .left-section {
-      width: 40%;
-      background: linear-gradient(135deg, #016815, #04a324);
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3rem;
-      text-align: center;
-    }
+.left-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.3);
+}
 
-    .brand-container {
-      max-width: 300px;
-    }
+/* Right Section - Scrollable Form */
+.right-section {
+  margin-left: 60%;   /* ✅ push beside fixed left */
+  width: 40%;
+  background: #103b24;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 3rem 2rem;
+  position: relative;
+  clip-path: polygon(6% 0, 100% 0, 100% 100%, 0 100%);
+  overflow-y: auto;   /* ✅ scroll only here */
+  height: 100vh;      /* full height scrolling */
+  box-shadow: -5px 0 15px rgba(0,0,0,0.3);
+}
 
-    .brand-image {
-      width: 150px;
-      height: 150px;
-      margin: 0 auto 1.5rem;
-      background: white;
-      border-radius: 50%;
-      padding: 20px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
-    }
+.register-container {
+  max-width: 400px;
+  width: 100%;
+  margin: 0 auto;
+}
 
-    .brand-image img { width: 100%; height: 100%; object-fit: contain; }
+.register-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
 
-    .brand-text h2 { font-size: 2rem; font-weight: 600; margin-bottom: 0.8rem; }
-    .brand-text p { font-size: 1.1rem; opacity: 0.9; }
+.register-header img {
+  width: 90px;
+  height: auto;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto 1rem;
+}
 
-    .right-section {
-      width: 60%;
-      padding: 3rem;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #fff;
-    }
+.register-header h2 {
+  font-size: 2rem;
+  font-weight: 700;
+}
 
-    .register-container {
-      width: 100%;
-      max-width: 450px;
-    }
+.register-header p {
+  font-size: 0.95rem;
+  color: #d0d0d0;
+}
 
-    .register-header {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
+/* Form fields */
+.form-group { 
+  margin-bottom: 1.2rem; 
+}
 
-    .logo-container {
-      width: 90px;
-      height: 90px;
-      background: #fff;
-      border-radius: 50%;
-      margin: 0 auto 1rem;
-      padding: 10px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
+.form-group label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 0.4rem;
+  color: #fff;
+}
 
-    .logo-container img { width: 100%; height: 100%; object-fit: contain; }
+.form-control {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  background: #fff;
+  color: #333;
+  transition: all 0.3s ease;
+}
 
-    .register-header h2 { font-size: 1.8rem; margin-bottom: 0.3rem; color: #2d3a4b; }
-    .register-header p { font-size: 0.95rem; color: #666; }
+.form-control:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(245,197,66,0.4);
+}
 
-    .form-group { margin-bottom: 1.2rem; }
-    .form-group label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 500;
-      margin-bottom: 0.4rem;
-      color: #333;
-    }
+/* Button */
+button {
+  width: 100%;
+  padding: 0.9rem;
+  border: none;
+  border-radius: 10px;
+  background: #f5c542;
+  color: #103b24;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s ease;
+  margin-top: 1rem;
+}
 
-    .form-control {
-      width: 100%;
-      padding: 0.75rem 1rem;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      font-size: 1rem;
-      transition: all 0.3s ease;
-    }
+button:hover {
+  background: #ffd84d;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(245,197,66,0.25);
+}
 
-    .form-control:focus {
-      outline: none;
-      border-color: #016815;
-      box-shadow: 0 0 0 3px rgba(1,104,21,0.15);
-    }
+/* Login link */
+.login-link {
+  text-align: center;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: #d0d0d0;
+}
 
-    select.form-control {
-      appearance: none;
-      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-      background-repeat: no-repeat;
-      background-position: right 1rem center;
-      background-size: 1em;
-    }
+.login-link a { 
+  color: #f5c542; 
+  font-weight: 600; 
+  text-decoration: none; 
+}
 
-    button {
-      width: 100%;
-      padding: 0.9rem;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(45deg, #016815, #04a324);
-      color: white;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.3s ease;
-      margin-top: 1rem;
-    }
+.login-link a:hover { 
+  text-decoration: underline; 
+}
 
-    button:hover {
-      background: linear-gradient(45deg, #04a324, #016815);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(1,104,21,0.25);
-    }
+/* Messages */
+.error { 
+  color: #ff6961; 
+  text-align: center; 
+  margin-top: 1rem; 
+}
 
-    .login-link {
-      text-align: center;
-      margin-top: 1rem;
-      font-size: 0.9rem;
-      color: #666;
-    }
+.success { 
+  color: #90ee90; 
+  text-align: center; 
+  margin-top: 1rem; 
+}
 
-    .login-link a { color: #016815; font-weight: 600; text-decoration: none; }
-    .login-link a:hover { text-decoration: underline; }
+.otp-section { 
+  display: none; 
+  margin-top: 1rem; 
+}
 
-    .error { color: #d32f2f; text-align: center; margin-top: 1rem; }
-    .success { color: #388e3c; text-align: center; margin-top: 1rem; }
-    
-    .otp-section { display: none; margin-top: 1rem; }
-    .otp-input { text-align: center; letter-spacing: 0.3rem; font-size: 1.1rem; }
-  </style>
+.otp-input { 
+  text-align: center; 
+  letter-spacing: 0.3rem; 
+  font-size: 1.1rem; 
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+  .left-section {
+    position: relative;  /* ✅ mobile: not fixed */
+    width: 100%;
+    height: 40vh;
+  }
+
+  .right-section {
+    margin-left: 0;
+    width: 100%;
+    height: auto;
+    clip-path: none;
+    box-shadow: none;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+  }
+
+  .register-container {
+    max-width: 80%;
+  }
+
+  .register-header img {
+    width: 80px;
+  }
+}
+</style>
+
 </head>
 <body>
   <div class="page-container">
     <!-- Left Section -->
     <div class="left-section">
       <div class="brand-container">
-        <div class="brand-image"><img src="/images/logo.jpg" alt="GradeSmart Logo"></div>
+        <div class="brand-image"><img src="" alt=""></div>
         <div class="brand-text">
-          <h2>GradeSmart</h2>
-          <p>Manage your academics with ease and confidence</p>
+          <h2></h2>
+          <p></p>
         </div>
       </div>
     </div>

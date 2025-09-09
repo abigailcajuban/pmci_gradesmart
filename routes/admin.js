@@ -1,11 +1,97 @@
 const express = require('express');
 const router = express.Router();
 const path = require('path');
+const bcrypt = require('bcryptjs');
 const { authenticate, authorize } = require('../middlewares/auth');
 const Admin = require('../models/Admin');
 const User = require('../models/User');
 const Teacher = require('../models/Teacher');
 const Student = require('../models/Student');
+const Request = require('../models/Request');
+const Announcement = require('../models/Announcement');
+
+// Student Management Routes
+router.get('/students', authenticate, authorize(['admin']), (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'views', 'dashboard', 'admin', 'students.html'));
+});
+const multer = require('multer');
+
+// Admin dashboard pages
+router.get('/', authenticate, authorize(['admin']), (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'views', 'dashboard', 'admin.html'));
+});
+
+router.get('/users', authenticate, authorize(['admin']), (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'views', 'dashboard', 'admin', 'users.html'));
+});
+
+router.get('/announcements', authenticate, authorize(['admin']), (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'views', 'dashboard', 'admin', 'announcements.html'));
+});
+
+router.get('/grades', authenticate, authorize(['admin']), (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'views', 'dashboard', 'admin', 'grades.html'));
+});
+
+router.get('/academic', authenticate, authorize(['admin']), (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'views', 'dashboard', 'admin', 'academic.html'));
+});
+
+router.get('/requests', authenticate, authorize(['admin']), (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'views', 'dashboard', 'admin', 'requests.html'));
+});
+
+// Configure multer for file uploads
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, path.join(__dirname, '..', 'public', 'uploads'));
+    },
+    filename: function (req, file, cb) {
+        cb(null, Date.now() + '-' + file.originalname);
+    }
+});
+
+const upload = multer({ storage: storage });
+
+// Announcements routes
+router.post('/api/announcements', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+        console.log('Received announcement data:', req.body);
+        const { title, content, category, target } = req.body;
+        
+        const announcement = await Announcement.create({
+            title,
+            content,
+            category,
+            target,
+            authorId: req.user.id,
+            status: 'published',
+            createdAt: new Date(),
+            updatedAt: new Date()
+        });
+        
+        console.log('Created announcement:', announcement);
+        res.status(201).json(announcement);
+    } catch (error) {
+        console.error('Error creating announcement:', error);
+        res.status(500).json({ 
+            error: 'Failed to create announcement',
+            details: error.message 
+        });
+    }
+});
+
+router.get('/api/announcements', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+        const announcements = await Announcement.findAll({
+            order: [['createdAt', 'DESC']]
+        });
+        res.json(announcements);
+    } catch (error) {
+        console.error('Error fetching announcements:', error);
+        res.status(500).json({ error: 'Failed to fetch announcements' });
+    }
+});
 
 // Admin dashboard view
 router.get('/', authenticate, authorize(['admin']), (req, res) => {
@@ -26,6 +112,18 @@ router.get('/users', authenticate, authorize(['admin']), (req, res) => {
     res.sendFile(filePath, (err) => {
         if (err) {
             console.error('Error serving users.html:', err);
+            res.status(500).send('Error loading page');
+        }
+    });
+});
+
+// Announcements view
+router.get('/announcements', authenticate, authorize(['admin']), (req, res) => {
+    const filePath = path.join(__dirname, '..', 'views', 'dashboard', 'admin', 'announcements.html');
+    console.log('Serving admin announcements from:', filePath);
+    res.sendFile(filePath, (err) => {
+        if (err) {
+            console.error('Error serving announcements.html:', err);
             res.status(500).send('Error loading page');
         }
     });
@@ -55,141 +153,222 @@ router.get('/academic', authenticate, authorize(['admin']), (req, res) => {
     });
 });
 
-// Request Management view
-router.get('/requests', authenticate, authorize(['admin']), (req, res) => {
-    res.sendFile('requests.html', { root: './views/dashboard/admin' });
-});
+// API Routes
 
-// Announcements view
-router.get('/announcements', authenticate, authorize(['admin']), (req, res) => {
-    res.sendFile('announcements.html', { root: './views/dashboard/admin' });
-});
-
-// Get admin dashboard data
-router.get('/dashboard/data', authenticate, authorize(['admin']), async (req, res) => {
+// Dashboard Data
+router.get('/api/dashboard-stats', authenticate, authorize(['admin']), async (req, res) => {
     try {
-        // Get counts for different user types
-        const [counts] = await User.sequelize.query(`
-            SELECT 
-                SUM(CASE WHEN role = 'student' THEN 1 ELSE 0 END) as studentCount,
-                SUM(CASE WHEN role = 'teacher' THEN 1 ELSE 0 END) as teacherCount,
-                SUM(CASE WHEN role = 'admin' THEN 1 ELSE 0 END) as adminCount
-            FROM users
-        `);
-
-        // Get admin profile
-        const adminProfile = await Admin.findOne({
-            where: { userId: req.user.id },
-            include: [{
-                model: User,
-                attributes: ['username', 'email']
-            }]
-        });
-
-        // Get recent users
-        const recentUsers = await User.findAll({
-            attributes: ['id', 'username', 'email', 'role', 'createdAt'],
-            order: [['createdAt', 'DESC']],
-            limit: 5
-        });
+        const [students, teachers, pendingRequests] = await Promise.all([
+            Student.count(),
+            Teacher.count(),
+            Request.count({ where: { status: 'pending' } })
+        ]);
 
         res.json({
-            counts: counts[0],
-            profile: adminProfile,
-            recentUsers
+            totalStudents: students,
+            totalTeachers: teachers,
+            pendingRequests: pendingRequests
         });
-    } catch (error) {
-        console.error('Admin dashboard error:', error);
-        res.status(500).json({ error: 'Failed to load admin dashboard data' });
+    } catch (err) {
+        console.error('Error fetching dashboard stats:', err);
+        res.status(500).json({ error: 'Failed to fetch dashboard statistics' });
     }
 });
 
-// Get all users
-router.get('/users', authenticate, authorize(['admin']), async (req, res) => {
+// User Management
+router.get('/api/users', authenticate, authorize(['admin']), async (req, res) => {
     try {
         const users = await User.findAll({
-            attributes: ['id', 'username', 'email', 'role', 'createdAt']
+            attributes: { exclude: ['password'] },
+            include: [
+                { model: Student, required: false },
+                { model: Teacher, required: false }
+            ]
         });
         res.json(users);
-    } catch (error) {
+    } catch (err) {
+        console.error('Error fetching users:', err);
         res.status(500).json({ error: 'Failed to fetch users' });
     }
 });
 
-// Get all teachers
-router.get('/teachers', authenticate, authorize(['admin']), async (req, res) => {
+router.post('/api/users', authenticate, authorize(['admin']), async (req, res) => {
     try {
-        const teachers = await Teacher.findAll({
-            include: [{
-                model: User,
-                attributes: ['username', 'email']
-            }]
+        const { name, email, password, role } = req.body;
+        const hashedPassword = await bcrypt.hash(password, 10);
+        
+        const user = await User.create({
+            name,
+            email,
+            password: hashedPassword,
+            role
         });
-        res.json(teachers);
-    } catch (error) {
-        res.status(500).json({ error: 'Failed to fetch teachers' });
+
+        res.status(201).json({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role
+        });
+    } catch (err) {
+        console.error('Error creating user:', err);
+        res.status(500).json({ error: 'Failed to create user' });
     }
 });
 
-// Get all students
-router.get('/students', authenticate, authorize(['admin']), async (req, res) => {
+router.put('/api/users/:id', authenticate, authorize(['admin']), async (req, res) => {
     try {
-        const students = await Student.findAll({
-            include: [{
-                model: User,
-                attributes: ['username', 'email']
-            }]
-        });
-        res.json(students);
-    } catch (error) {
-        res.status(500).json({ error: 'Failed to fetch students' });
-    }
-});
-
-// Update user role
-router.put('/users/:id/role', authenticate, authorize(['admin']), async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { role } = req.body;
-
-        if (!['student', 'teacher', 'admin'].includes(role)) {
-            return res.status(400).json({ error: 'Invalid role' });
+        const { name, email, password, role, status } = req.body;
+        const user = await User.findByPk(req.params.id);
+        
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
         }
 
-        await User.update({ role }, {
-            where: { id }
-        });
+        const updates = { name, email, role, status };
+        if (password) {
+            updates.password = await bcrypt.hash(password, 10);
+        }
 
-        res.json({ message: 'User role updated successfully' });
-    } catch (error) {
-        res.status(500).json({ error: 'Failed to update user role' });
+        await user.update(updates);
+        res.json({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            status: user.status
+        });
+    } catch (err) {
+        console.error('Error updating user:', err);
+        res.status(500).json({ error: 'Failed to update user' });
     }
 });
 
-// Delete user
-router.delete('/users/:id', authenticate, authorize(['admin']), async (req, res) => {
+router.delete('/api/users/:id', authenticate, authorize(['admin']), async (req, res) => {
     try {
-        const { id } = req.params;
-        await User.destroy({
-            where: { id }
-        });
+        const user = await User.findByPk(req.params.id);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+        await user.destroy();
         res.json({ message: 'User deleted successfully' });
-    } catch (error) {
+    } catch (err) {
+        console.error('Error deleting user:', err);
         res.status(500).json({ error: 'Failed to delete user' });
     }
 });
 
-// Update admin profile
-router.put('/profile', authenticate, authorize(['admin']), async (req, res) => {
+// Grade Management
+router.post('/api/grades/import', authenticate, authorize(['admin']), 
+    upload.single('file'), async (req, res) => {
     try {
-        const { department, position } = req.body;
-        await Admin.update(
-            { department, position },
-            { where: { userId: req.user.id } }
-        );
-        res.json({ message: 'Profile updated successfully' });
-    } catch (error) {
-        res.status(500).json({ error: 'Failed to update profile' });
+        if (!req.file) {
+            return res.status(400).json({ error: 'No file uploaded' });
+        }
+
+        // Process the uploaded grades file
+        // Add your grade import logic here
+
+        res.json({ message: 'Grades imported successfully' });
+    } catch (err) {
+        console.error('Error importing grades:', err);
+        res.status(500).json({ error: 'Failed to import grades' });
+    }
+});
+
+// Request Management
+router.get('/api/requests', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+        const requests = await Request.findAll({
+            include: [
+                { model: User, attributes: ['name', 'email'] }
+            ],
+            order: [['createdAt', 'DESC']]
+        });
+        res.json(requests);
+    } catch (err) {
+        console.error('Error fetching requests:', err);
+        res.status(500).json({ error: 'Failed to fetch requests' });
+    }
+});
+
+router.put('/api/requests/:id', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+        const { status, remarks } = req.body;
+        const request = await Request.findByPk(req.params.id);
+        
+        if (!request) {
+            return res.status(404).json({ error: 'Request not found' });
+        }
+
+        await request.update({ status, remarks });
+        res.json(request);
+    } catch (err) {
+        console.error('Error updating request:', err);
+        res.status(500).json({ error: 'Failed to update request' });
+    }
+});
+
+// Announcement Management
+router.get('/api/announcements', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+        const announcements = await Announcement.findAll({
+            order: [['createdAt', 'DESC']]
+        });
+        res.json(announcements);
+    } catch (err) {
+        console.error('Error fetching announcements:', err);
+        res.status(500).json({ error: 'Failed to fetch announcements' });
+    }
+});
+
+router.post('/api/announcements', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+            const { title, content, category, target } = req.body;
+            const announcement = await Announcement.create({
+                title,
+                content,
+                category,
+                target,
+                authorId: req.user.id
+            });
+        res.status(201).json(announcement);
+    } catch (err) {
+        console.error('Error creating announcement:', err);
+        res.status(500).json({ error: 'Failed to create announcement' });
+    }
+});
+
+router.put('/api/announcements/:id', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+        const { title, content, target_role } = req.body;
+        const announcement = await Announcement.findByPk(req.params.id);
+        
+        if (!announcement) {
+            return res.status(404).json({ error: 'Announcement not found' });
+        }
+
+        await announcement.update({ title, content, target_role });
+        res.json(announcement);
+    } catch (err) {
+        console.error('Error updating announcement:', err);
+        res.status(500).json({ error: 'Failed to update announcement' });
+    }
+});
+
+router.delete('/api/announcements/:id', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+        const announcement = await Announcement.findByPk(req.params.id);
+        
+        if (!announcement) {
+            return res.status(404).json({ error: 'Announcement not found' });
+        }
+
+        await announcement.destroy();
+        res.json({ message: 'Announcement deleted successfully' });
+    } catch (err) {
+        console.error('Error deleting announcement:', err);
+        res.status(500).json({ error: 'Failed to delete announcement' });
     }
 });
 

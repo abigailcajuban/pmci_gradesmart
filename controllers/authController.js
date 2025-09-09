@@ -146,7 +146,8 @@ exports.login = async (req, res) => {
       id: user.id, 
       role: user.role,
       email: user.email,
-      name: user.name || user.username
+      name: user.name || user.username,
+      lastName: user.lastName || '' // Add lastName to the payload
     };
     console.log('Token payload:', payload);
     

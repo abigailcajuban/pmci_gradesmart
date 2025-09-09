@@ -4,7 +4,11 @@
     <title>Announcements - GradeSmart</title>
     <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="/css/announcements.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/teacher-profile.js"></script>
+    <link rel="stylesheet" href="/css/teacher-dashboard-new.css">
 </head>
 <body>
     <div class="dashboard-container">
@@ -24,23 +28,45 @@
 
         <!-- Main Content -->
         <main class="main-content">
-            <header class="content-header">
-                <h1>Announcements</h1>
-                <div class="user-info">
-                    <span class="user-name" id="teacherName">Loading...</span>
-                    <a href="#" onclick="handleLogout()" class="logout-btn">Logout</a>
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>Announcements</h1>
+                </div>
+                <div class="user-profile">
+                    <div class="avatar-circle" id="avatar">T</div>
+                    <button class="logout-btn">Logout</button>
+                </div>
+
+                <!-- Logout Confirmation Modal -->
+                <div id="logoutModal" class="modal">
+                    <div class="modal-content">
+                        <h2>Confirm Logout</h2>
+                        <p>Are you sure you want to log out?</p>
+                        <div class="modal-buttons">
+                            <button class="confirm-logout">Yes, Log out</button>
+                            <button class="cancel-logout">Cancel</button>
+                        </div>
+                    </div>
                 </div>
             </header>
 
-            <div class="content-body">
+            <div class="dashboard-content">
                 <div class="announcements-container">
                     <div class="announcements-controls">
-                        <button class="btn primary" onclick="showCreateAnnouncementModal()">Create Announcement</button>
+                        <button class="btn primary" onclick="showCreateAnnouncementModal()">
+                            <span class="material-icons">add</span>
+                            Create Announcement
+                        </button>
                     </div>
-                    <div class="announcements-list" id="announcementsList">
-                        <!-- Announcements will be populated here -->
-                        <div class="announcement-placeholder">
-                            Loading announcements...
+                    <div id="announcementsContent">
+                        <div class="announcements-list" id="announcementsList">
+                            <!-- Announcements will be populated here -->
+                        </div>
+                        <!-- Empty state -->
+                        <div class="empty-state" id="emptyState" style="display: none;">
+                            <span class="material-icons">campaign</span>
+                            <p>No announcements yet</p>
+                            <p class="subtitle">Click "Create Announcement" to post your first announcement</p>
                         </div>
                     </div>
                 </div>
@@ -48,51 +74,285 @@
         </main>
     </div>
 
+    <!-- Create/Edit Announcement Modal -->
+    <div id="announcementModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Create Announcement</h2>
+                <button class="close-btn" onclick="hideModal()">&times;</button>
+            </div>
+            <form id="announcementForm" onsubmit="handleAnnouncementSubmit(event)">
+                <div class="form-group">
+                    <label for="title">Title</label>
+                    <input type="text" id="title" name="title" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="content">Content</label>
+                    <textarea id="content" name="content" class="form-control" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="target">Target Audience</label>
+                    <select id="target" name="target" class="form-control" required>
+                        <option value="all">All Students</option>
+                        <option value="class">Specific Class</option>
+                    </select>
+                </div>
+                <div class="form-group" id="classSelection" style="display: none;">
+                    <label for="classId">Select Class</label>
+                    <select id="classId" name="classId" class="form-control">
+                        <!-- Classes will be populated here -->
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <button type="submit" class="btn primary" style="width: 100%;">
+                        <span class="material-icons">send</span>
+                        Post Announcement
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div id="logoutModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Confirm Logout</h2>
+                <button class="close-btn" onclick="hideLogoutModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to logout?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn secondary" onclick="hideLogoutModal()">Cancel</button>
+                <button class="btn primary" onclick="handleLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // Authentication check on page load
         document.addEventListener('DOMContentLoaded', function() {
+            loadAnnouncements();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Set up target audience dropdown change handler
+            document.getElementById('target').addEventListener('change', function(e) {
+                const classSelection = document.getElementById('classSelection');
+                classSelection.style.display = e.target.value === 'class' ? 'block' : 'none';
+                
+                if (e.target.value === 'class') {
+                    loadClasses();
+                }
+            });
+        }
+
+        async function loadAnnouncements() {
             const token = localStorage.getItem('token') || getCookie('token');
-            if (!token) {
-                window.location.href = '/login';
+            try {
+                const response = await fetch('/api/teacher/announcements', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) throw new Error('Failed to load announcements');
+                
+                const announcements = await response.json();
+                displayAnnouncements(announcements);
+            } catch (error) {
+                console.error('Error loading announcements:', error);
+                showError('Failed to load announcements. Please try again later.');
+            }
+        }
+
+        function displayAnnouncements(announcements) {
+            const list = document.getElementById('announcementsList');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (!announcements || announcements.length === 0) {
+                list.style.display = 'none';
+                emptyState.style.display = 'flex';
                 return;
             }
 
-            // Verify token and user role
-            fetch('/api/auth/verify', {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (!data.valid || data.user.role !== 'teacher') {
-                    window.location.href = '/login';
-                    return;
-                }
-                // Set teacher name
-                document.getElementById('teacherName').textContent = data.user.name;
-            })
-            .catch(() => {
-                window.location.href = '/login';
-            });
-        });
+            list.style.display = 'block';
+            emptyState.style.display = 'none';
+            list.innerHTML = '';
 
-        // Helper function to get cookie value
-        function getCookie(name) {
-            const value = `; ${document.cookie}`;
-            const parts = value.split(`; ${name}=`);
-            if (parts.length === 2) return parts.pop().split(';').shift();
+            announcements.forEach(announcement => {
+                const element = createAnnouncementElement(announcement);
+                list.appendChild(element);
+            });
         }
 
-        // Logout function
-        async function handleLogout() {
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-            window.location.href = '/login';
+        function createAnnouncementElement(announcement) {
+            const div = document.createElement('div');
+            div.className = 'announcement-item';
+            div.innerHTML = `
+                <div class="announcement-header">
+                    <h3>${announcement.title}</h3>
+                    <div class="announcement-meta">
+                        <span class="date">${formatDate(announcement.createdAt)}</span>
+                        <span class="target">${announcement.target === 'all' ? 'All Students' : `Class: ${announcement.className}`}</span>
+                    </div>
+                </div>
+                <div class="announcement-content">
+                    <p>${announcement.content}</p>
+                </div>
+                <div class="announcement-actions">
+                    <button class="icon-btn" onclick="editAnnouncement('${announcement.id}')">
+                        <span class="material-icons">edit</span>
+                    </button>
+                    <button class="icon-btn" onclick="deleteAnnouncement('${announcement.id}')">
+                        <span class="material-icons">delete</span>
+                    </button>
+                </div>
+            `;
+            return div;
+        }
+
+        async function loadClasses() {
+            const token = localStorage.getItem('token') || getCookie('token');
+            try {
+                const response = await fetch('/api/teacher/classes', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) throw new Error('Failed to load classes');
+                
+                const classes = await response.json();
+                const select = document.getElementById('classId');
+                select.innerHTML = '<option value="">Select Class</option>';
+                
+                classes.forEach(cls => {
+                    const option = document.createElement('option');
+                    option.value = cls.id;
+                    option.textContent = cls.name;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading classes:', error);
+                showError('Failed to load classes. Please try again later.');
+            }
+        }
+
+        function showCreateAnnouncementModal() {
+            const modal = document.getElementById('announcementModal');
+            document.getElementById('modalTitle').textContent = 'Create Announcement';
+            document.getElementById('announcementForm').reset();
+            modal.classList.add('active');
+        }
+
+        function hideModal() {
+            const modal = document.getElementById('announcementModal');
+            modal.classList.remove('active');
+            document.getElementById('announcementForm').reset();
+        }
+
+        async function handleAnnouncementSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const token = localStorage.getItem('token') || getCookie('token');
+
+            const data = {
+                title: form.title.value,
+                content: form.content.value,
+                target: form.target.value,
+                classId: form.target.value === 'class' ? form.classId.value : null
+            };
+
+            try {
+                const response = await fetch('/api/teacher/announcements', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) throw new Error('Failed to create announcement');
+
+                hideModal();
+                loadAnnouncements();
+            } catch (error) {
+                console.error('Error creating announcement:', error);
+                showError('Failed to create announcement. Please try again.');
+            }
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+
+        function showError(message) {
+            // Implement error display logic
+            console.error(message);
+        }
+
+        async function deleteAnnouncement(id) {
+            if (!confirm('Are you sure you want to delete this announcement?')) return;
+
+            const token = localStorage.getItem('token') || getCookie('token');
+            try {
+                const response = await fetch(`/api/teacher/announcements/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to delete announcement');
+
+                loadAnnouncements();
+            } catch (error) {
+                console.error('Error deleting announcement:', error);
+                showError('Failed to delete announcement. Please try again.');
+            }
+        }
+
+        async function editAnnouncement(id) {
+            const token = localStorage.getItem('token') || getCookie('token');
+            try {
+                const response = await fetch(`/api/teacher/announcements/${id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to load announcement');
+
+                const announcement = await response.json();
+                showEditAnnouncementModal(announcement);
+            } catch (error) {
+                console.error('Error loading announcement:', error);
+                showError('Failed to load announcement for editing. Please try again.');
+            }
+        }
+
+        function showEditAnnouncementModal(announcement) {
+            const modal = document.getElementById('announcementModal');
+            document.getElementById('modalTitle').textContent = 'Edit Announcement';
+            const form = document.getElementById('announcementForm');
+            
+            form.title.value = announcement.title;
+            form.content.value = announcement.content;
+            form.target.value = announcement.target;
+            
+            if (announcement.target === 'class') {
+                document.getElementById('classSelection').style.display = 'block';
+                loadClasses().then(() => {
+                    form.classId.value = announcement.classId;
+                });
+            }
+            
+            modal.classList.add('active');
         }
     </script>
-    <script src="/js/dashboard-common.js"></script>
-    <script src="/js/teacher-dashboard.js"></script>
 </body>
 </html>

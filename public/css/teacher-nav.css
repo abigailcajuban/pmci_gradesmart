@@ -1,0 +1,54 @@
+/* Navigation Menu Styles */
+.nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    width: 100%;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+    width: 100%;
+}
+
+.nav-item:hover {
+    background-color: var(--accent-color);
+}
+
+.nav-item.active {
+    background-color: var(--accent-color);
+    font-weight: 600;
+}
+
+.nav-item span {
+    margin-left: 0.5rem;
+    color: white;
+}
+
+/* Make sure the sidebar is visible */
+.sidebar {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Logo styles */
+.logo {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.logo img {
+    max-width: 120px;
+    height: auto;
+    border-radius: 10px;
+    display: block;
+    margin: 0 auto;
+}

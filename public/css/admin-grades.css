@@ -1,0 +1,257 @@
+/* Admin Grades Monitoring Styles */
+
+/* Grade Tables Section */
+.grade-tables {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Filters */
+.header-filters {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.filter-select {
+    padding: 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: white;
+    color: var(--text-primary);
+    min-width: 150px;
+    cursor: pointer;
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+/* Export Button */
+.export-btn {
+    padding: 0.8rem 1.5rem;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: opacity 0.3s ease;
+}
+
+.export-btn:hover {
+    opacity: 0.9;
+}
+
+.export-btn i {
+    font-size: 1rem;
+}
+
+/* Grade Table */
+.table-container {
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+}
+
+.grade-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+}
+
+.grade-table th,
+.grade-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.grade-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.grade-table td {
+    color: var(--text-secondary);
+}
+
+.grade-table tbody tr {
+    transition: background-color 0.3s ease;
+}
+
+.grade-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Grade Status Badges */
+.grade-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: inline-block;
+}
+
+.status-passing {
+    background: rgba(76, 175, 80, 0.1);
+    color: #4caf50;
+}
+
+.status-warning {
+    background: rgba(255, 193, 7, 0.1);
+    color: #ffc107;
+}
+
+.status-failing {
+    background: rgba(244, 67, 54, 0.1);
+    color: #f44336;
+}
+
+/* Chart Select */
+.chart-select {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: white;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.chart-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+/* Stats Enhancements */
+.stat-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--primary-color);
+    opacity: 0.5;
+}
+
+.stat-change.negative {
+    color: #f44336;
+}
+
+.stat-change.positive {
+    color: #4caf50;
+}
+
+/* Grade Actions */
+.grade-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.grade-action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: none;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.grade-action-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.grade-action-btn.edit:hover {
+    border-color: #2196f3;
+    color: #2196f3;
+}
+
+.grade-action-btn.view:hover {
+    border-color: #4caf50;
+    color: #4caf50;
+}
+
+/* Grade Values */
+.grade-value {
+    font-weight: 500;
+}
+
+.grade-value.high {
+    color: #4caf50;
+}
+
+.grade-value.medium {
+    color: #ffc107;
+}
+
+.grade-value.low {
+    color: #f44336;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 1024px) {
+    .header-filters {
+        flex-wrap: wrap;
+    }
+
+    .filter-select {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .charts-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .grade-tables {
+        padding: 1rem;
+    }
+
+    .grade-table {
+        font-size: 0.9rem;
+    }
+
+    .grade-table th,
+    .grade-table td {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .grade-status {
+        padding: 0.2rem 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .header-filters {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .filter-select {
+        width: 100%;
+    }
+
+    .export-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

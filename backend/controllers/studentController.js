@@ -15,6 +15,59 @@ exports.getProfile = (req, res) => {
   });
 };
 
+// Update student profile
+exports.updateProfile = (req, res) => {
+  const id = req.user.id;
+  const { name, email, student_number, grade_level, section } = req.body;
+
+  // Start a transaction to update both tables
+  db.beginTransaction((err) => {
+    if (err) {
+      return res.status(500).json({ error: 'Failed to start transaction' });
+    }
+
+    // Update users table
+    const updateUserSql = `
+      UPDATE users 
+      SET name = ?, email = ?
+      WHERE id = ?
+    `;
+
+    db.query(updateUserSql, [name, email, id], (err) => {
+      if (err) {
+        return db.rollback(() => {
+          res.status(500).json({ error: 'Failed to update user information' });
+        });
+      }
+
+      // Update student_info table
+      const updateStudentSql = `
+        UPDATE student_info 
+        SET student_number = ?, grade_level = ?, section = ?
+        WHERE user_id = ?
+      `;
+
+      db.query(updateStudentSql, [student_number, grade_level, section, id], (err) => {
+        if (err) {
+          return db.rollback(() => {
+            res.status(500).json({ error: 'Failed to update student information' });
+          });
+        }
+
+        // Commit the transaction
+        db.commit((err) => {
+          if (err) {
+            return db.rollback(() => {
+              res.status(500).json({ error: 'Failed to commit transaction' });
+            });
+          }
+          res.json({ message: 'Profile updated successfully' });
+        });
+      });
+    });
+  });
+};
+
 // View grades
 exports.getGrades = (req, res) => {
   const studentId = req.user.id;

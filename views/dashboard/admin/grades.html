@@ -1,13 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Grade Monitoring - GradeSmart</title>
     <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="/css/admin-nav.css">
     <link rel="stylesheet" href="/css/admin-dashboard.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/admin-grades.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
     <div class="dashboard-container">
@@ -18,105 +21,324 @@
             </div>
             <nav class="nav-menu">
                 <a href="/admin" class="nav-item">
-                    <i class="fas fa-tachometer-alt"></i>
                     <span>Dashboard</span>
                 </a>
                 <a href="/admin/users" class="nav-item">
-                    <i class="fas fa-users"></i>
                     <span>Manage Users</span>
                 </a>
                 <a href="/admin/grades" class="nav-item active">
-                    <i class="fas fa-chart-line"></i>
                     <span>Grade Monitoring</span>
                 </a>
                 <a href="/admin/academic" class="nav-item">
-                    <i class="fas fa-graduation-cap"></i>
                     <span>Academic Management</span>
                 </a>
                 <a href="/admin/requests" class="nav-item">
-                    <i class="fas fa-tasks"></i>
                     <span>Request Management</span>
                 </a>
                 <a href="/admin/announcements" class="nav-item">
-                    <i class="fas fa-bullhorn"></i>
                     <span>Create Announcements</span>
                 </a>
             </nav>
         </aside>
 
-        <!-- Main Content -->
-        <div class="main-content">
-            <header class="dashboard-header">
-                <div class="header-title">
-                    <h1>Grade Monitoring</h1>
-                </div>
-                <div class="user-profile">
-                    <span id="username"></span>
-                    <div class="avatar-circle" id="avatar"></div>
-                    <button class="logout-btn">Logout</button>
-                </div>
-            </header>
-
-            <div class="dashboard-content">
-                <!-- Grade Statistics -->
-                <div class="stats-container">
-                    <div class="stat-card">
-                        <h3>Average Grade</h3>
-                        <p id="average-grade">85.5%</p>
+        <main class="main-content">
+            <div class="content-header">
+                <h1>Grade Monitoring</h1>
+                <div class="header-actions">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search students...">
                     </div>
-                    <div class="stat-card">
-                        <h3>Passing Rate</h3>
-                        <p id="passing-rate">92%</p>
-                    </div>
-                    <div class="stat-card">
-                        <h3>Total Submissions</h3>
-                        <p id="total-submissions">1,234</p>
-                    </div>
-                </div>
-
-                <!-- Grade Distribution Chart -->
-                <div class="chart-section">
-                    <div class="chart-card">
-                        <h3>Grade Distribution</h3>
-                        <canvas id="gradeDistribution"></canvas>
-                    </div>
-                    <div class="chart-card">
-                        <h3>Performance Trends</h3>
-                        <canvas id="performanceTrends"></canvas>
-                    </div>
-                </div>
-
-                <!-- Recent Grade Updates -->
-                <div class="content-section">
-                    <div class="section-header">
-                        <h2>Recent Grade Updates</h2>
-                        <button class="filter-btn">
-                            <i class="fas fa-filter"></i> Filter
-                        </button>
-                    </div>
-                    <div class="grades-table-container">
-                        <table class="grades-table">
-                            <thead>
-                                <tr>
-                                    <th>Student</th>
-                                    <th>Subject</th>
-                                    <th>Grade</th>
-                                    <th>Teacher</th>
-                                    <th>Date Updated</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="gradesTableBody">
-                                <!-- Grades will be loaded here dynamically -->
-                            </tbody>
-                        </table>
+                    <div class="user-profile">
+                        <span>Admin</span>
+                        <span class="admin-initial">A</span>
+                        <button class="logout-btn">Logout</button>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total Students</h3>
+                        <p class="stat-value">450</p>
+                        <span class="stat-change positive">+5.2% from last term</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Passing Rate</h3>
+                        <p class="stat-value">85%</p>
+                        <span class="stat-change positive">+2.3% from last term</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>At Risk</h3>
+                        <p class="stat-value">45</p>
+                        <span class="stat-change">Needs attention</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Average Grade</h3>
+                        <p class="stat-value">82.5</p>
+                        <span class="stat-change positive">+1.2 points</span>
+                    </div>
+                </div>
+            </div>
+                    </div>
+                    <div class="user-profile">
+                        <span id="username"></span>
+                        <div class="avatar-circle" id="avatar"></div>
+                        <button class="logout-btn">Logout</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total Students</h3>
+                        <p class="stat-value">450</p>
+                        <span class="stat-change positive">+5.2% from last term</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Passing Rate</h3>
+                        <p class="stat-value">85%</p>
+                        <span class="stat-change positive">+2.3% from last term</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>At Risk</h3>
+                        <p class="stat-value">45</p>
+                        <span class="stat-change negative">+3.1% from last term</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>High Achievers</h3>
+                        <p class="stat-value">120</p>
+                        <span class="stat-change positive">+1.8% from last term</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grade Analytics -->
+            <div class="charts-section">
+                <div class="section-header">
+                    <h2>Grade Analytics</h2>
+                    <select class="chart-select">
+                        <option value="term1">Term 1</option>
+                        <option value="term2">Term 2</option>
+                        <option value="term3">Term 3</option>
+                        <option value="term4">Term 4</option>
+                    </select>
+                </div>
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3>Grade Distribution</h3>
+                        <canvas id="gradeDistributionChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Subject Performance</h3>
+                        <canvas id="subjectPerformanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grade Tables -->
+            <div class="grade-tables">
+                <div class="header-filters">
+                    <select class="filter-select">
+                        <option value="">Select Grade Level</option>
+                        <option value="7">Grade 7</option>
+                        <option value="8">Grade 8</option>
+                        <option value="9">Grade 9</option>
+                        <option value="10">Grade 10</option>
+                    </select>
+                    <select class="filter-select">
+                        <option value="">Select Section</option>
+                        <option value="A">Section A</option>
+                        <option value="B">Section B</option>
+                        <option value="C">Section C</option>
+                    </select>
+                    <select class="filter-select">
+                        <option value="">Select Subject</option>
+                        <option value="math">Mathematics</option>
+                        <option value="science">Science</option>
+                        <option value="english">English</option>
+                    </select>
+                    <button class="export-btn">
+                        <i class="fas fa-download"></i>
+                        Export Data
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <table class="grade-table">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Grade Level</th>
+                                <th>Section</th>
+                                <th>Subject</th>
+                                <th>Grade</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gradesTableBody">
+                            <!-- Table rows will be dynamically populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
     </div>
 
     <script src="/static/js/dashboard-common.js"></script>
-    <script src="/static/js/admin-grades.js"></script>
+    <script>
+        // Initialize charts
+        const gradeDistributionCtx = document.getElementById('gradeDistributionChart').getContext('2d');
+        const subjectPerformanceCtx = document.getElementById('subjectPerformanceChart').getContext('2d');
+
+        // Grade Distribution Chart
+        new Chart(gradeDistributionCtx, {
+            type: 'bar',
+            data: {
+                labels: ['90-100', '85-89', '80-84', '75-79', '70-74', 'Below 70'],
+                datasets: [{
+                    label: 'Number of Students',
+                    data: [45, 78, 120, 95, 35, 25],
+                    backgroundColor: [
+                        '#4caf50',
+                        '#8bc34a',
+                        '#cddc39',
+                        '#ffc107',
+                        '#ff9800',
+                        '#f44336'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Grade Distribution'
+                    }
+                }
+            }
+        });
+
+        // Subject Performance Chart
+        new Chart(subjectPerformanceCtx, {
+            type: 'line',
+            data: {
+                labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                datasets: [{
+                    label: 'Mathematics',
+                    data: [82, 85, 87, 86],
+                    borderColor: '#2196f3',
+                    tension: 0.4
+                }, {
+                    label: 'Science',
+                    data: [78, 80, 83, 85],
+                    borderColor: '#4caf50',
+                    tension: 0.4
+                }, {
+                    label: 'English',
+                    data: [85, 87, 86, 88],
+                    borderColor: '#ff9800',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Subject Performance Trends'
+                    }
+                }
+            }
+        });
+
+        // Populate table with dummy data
+        const tableBody = document.getElementById('gradesTableBody');
+        const dummyData = [
+            { id: 'STU001', name: 'John Doe', level: '7', section: 'A', subject: 'Mathematics', grade: '92', status: 'passing' },
+            { id: 'STU002', name: 'Jane Smith', level: '7', section: 'A', subject: 'Mathematics', grade: '78', status: 'warning' },
+            { id: 'STU003', name: 'Mike Johnson', level: '7', section: 'A', subject: 'Mathematics', grade: '65', status: 'failing' }
+        ];
+
+        dummyData.forEach(student => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${student.id}</td>
+                <td>${student.name}</td>
+                <td>${student.level}</td>
+                <td>${student.section}</td>
+                <td>${student.subject}</td>
+                <td class="grade-value ${getGradeClass(student.grade)}">${student.grade}</td>
+                <td><span class="grade-status status-${student.status}">${student.status}</span></td>
+                <td>
+                    <div class="grade-actions">
+                        <button class="grade-action-btn view" title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="grade-action-btn edit" title="Edit Grade">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+            tableBody.appendChild(row);
+        });
+
+        function getGradeClass(grade) {
+            const numGrade = parseInt(grade);
+            if (numGrade >= 85) return 'high';
+            if (numGrade >= 75) return 'medium';
+            return 'low';
+        }
+    </script>
 </body>
 </html>

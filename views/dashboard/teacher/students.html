@@ -4,7 +4,11 @@
     <title>Student List - GradeSmart</title>
     <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="/css/students.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/teacher-profile.js"></script>
+    <link rel="stylesheet" href="/css/teacher-dashboard-new.css">
 </head>
 <body>
     <div class="dashboard-container">
@@ -24,90 +28,247 @@
 
         <!-- Main Content -->
         <main class="main-content">
-            <header class="content-header">
-                <h1>Student List</h1>
-                <div class="user-info">
-                    <span class="user-name" id="teacherName">Loading...</span>
-                    <a href="#" onclick="handleLogout()" class="logout-btn">Logout</a>
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>Student List</h1>
+                </div>
+                <div class="user-profile">
+                    <div class="avatar-circle" id="avatar">T</div>
+                    <button class="logout-btn">Logout</button>
+                </div>
+
+                <!-- Logout Confirmation Modal -->
+                <div id="logoutModal" class="modal">
+                    <div class="modal-content">
+                        <h2>Confirm Logout</h2>
+                        <p>Are you sure you want to log out?</p>
+                        <div class="modal-buttons">
+                            <button class="confirm-logout">Yes, Log out</button>
+                            <button class="cancel-logout">Cancel</button>
+                        </div>
+                    </div>
                 </div>
             </header>
 
-            <div class="content-body">
+            <div class="dashboard-content">
                 <div class="students-container">
                     <div class="students-controls">
                         <select id="classSelect" class="select-input">
                             <option value="">Select Class</option>
                         </select>
+                        <div class="search-container">
+                            <span class="material-icons search-icon">search</span>
+                            <input type="text" class="search-input" placeholder="Search students..." id="searchInput">
+                        </div>
                     </div>
-                    <div class="students-table">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Student ID</th>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="studentsTableBody">
-                                <!-- Students will be populated here -->
-                                <tr>
-                                    <td colspan="5" class="text-center">Select a class to view students</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div id="studentsContent">
+                        <div class="students-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Student ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTableBody">
+                                    <!-- Students will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Empty state -->
+                        <div class="empty-state" id="emptyState" style="display: none;">
+                            <span class="material-icons">people_outline</span>
+                            <p>No students found</p>
+                            <p class="subtitle">Select a class to view the student list</p>
+                        </div>
                     </div>
                 </div>
             </div>
         </main>
     </div>
 
-    <script>
-        // Authentication check on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            const token = localStorage.getItem('token') || getCookie('token');
-            if (!token) {
-                window.location.href = '/login';
-                return;
-            }
+    <!-- Student Profile Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Student Profile</h2>
+                <button class="close-btn" onclick="hideModal()">&times;</button>
+            </div>
+            <div class="student-profile">
+                <div class="profile-section">
+                    <h3>Personal Information</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Student ID</label>
+                            <p id="modalStudentId"></p>
+                        </div>
+                        <div class="info-item">
+                            <label>Name</label>
+                            <p id="modalStudentName"></p>
+                        </div>
+                        <div class="info-item">
+                            <label>Email</label>
+                            <p id="modalStudentEmail"></p>
+                        </div>
+                        <div class="info-item">
+                            <label>Status</label>
+                            <p id="modalStudentStatus"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-actions">
+                    <button class="btn primary" onclick="sendEmail()">
+                        <span class="material-icons">email</span>
+                        Send Email
+                    </button>
+                    <button class="btn" onclick="viewGrades()">
+                        <span class="material-icons">grade</span>
+                        View Grades
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-            // Verify token and user role
-            fetch('/api/auth/verify', {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load initial data after authentication is verified
+            loadStudentList();
+        });
+
+        function loadStudentList() {
+            const token = localStorage.getItem('token') || getCookie('token');
+            if (!token) return;
+
+            // First, load the class list
+            fetch('/api/teacher/classes', {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
             })
             .then(res => res.json())
-            .then(data => {
-                if (!data.valid || data.user.role !== 'teacher') {
-                    window.location.href = '/login';
+            .then(classes => {
+                const classSelect = document.getElementById('classSelect');
+                classSelect.innerHTML = '<option value="">Select Class</option>';
+                classes.forEach(cls => {
+                    const option = document.createElement('option');
+                    option.value = cls.id;
+                    option.textContent = cls.name;
+                    classSelect.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error('Error loading classes:', error);
+            });
+
+            // Handle class selection change
+            document.getElementById('classSelect').addEventListener('change', function(e) {
+                const classId = e.target.value;
+                if (!classId) {
+                    document.getElementById('emptyState').style.display = 'flex';
+                    document.querySelector('.students-table').style.display = 'none';
                     return;
                 }
-                // Set teacher name
-                document.getElementById('teacherName').textContent = data.user.name;
-            })
-            .catch(() => {
-                window.location.href = '/login';
-            });
-        });
 
-        // Helper function to get cookie value
-        function getCookie(name) {
-            const value = `; ${document.cookie}`;
-            const parts = value.split(`; ${name}=`);
-            if (parts.length === 2) return parts.pop().split(';').shift();
+                // Load students for selected class
+                fetch(`/api/teacher/classes/${classId}/students`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                })
+                .then(res => res.json())
+                .then(students => {
+                    displayStudents(students);
+                })
+                .catch(error => {
+                    console.error('Error loading students:', error);
+                });
+            });
+
+            // Handle search input
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const rows = document.querySelectorAll('#studentsTableBody tr');
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(searchTerm) ? '' : 'none';
+                });
+            });
         }
 
-        // Logout function
-        async function handleLogout() {
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-            window.location.href = '/login';
+        function displayStudents(students) {
+            const tableBody = document.getElementById('studentsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const table = document.querySelector('.students-table');
+
+            if (!students || students.length === 0) {
+                emptyState.style.display = 'flex';
+                table.style.display = 'none';
+                return;
+            }
+
+            tableBody.innerHTML = '';
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.studentId}</td>
+                    <td>${student.name}</td>
+                    <td>${student.email}</td>
+                    <td><span class="status-badge ${student.status.toLowerCase()}">${student.status}</span></td>
+                    <td>
+                        <button class="icon-btn" onclick="viewStudentProfile('${student.id}')">
+                            <span class="material-icons">visibility</span>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            emptyState.style.display = 'none';
+            table.style.display = 'table';
+        }
+
+        function viewStudentProfile(studentId) {
+            const modal = document.getElementById('studentModal');
+            const token = localStorage.getItem('token') || getCookie('token');
+            
+            // Fetch student details
+            fetch(`/api/students/${studentId}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(res => res.json())
+            .then(student => {
+                document.getElementById('modalStudentId').textContent = student.studentId;
+                document.getElementById('modalStudentName').textContent = student.name;
+                document.getElementById('modalStudentEmail').textContent = student.email;
+                document.getElementById('modalStudentStatus').textContent = student.status;
+                modal.classList.add('active');
+            })
+            .catch(error => {
+                console.error('Error loading student details:', error);
+            });
+        }
+
+        function hideModal() {
+            const modal = document.getElementById('studentModal');
+            modal.classList.remove('active');
+        }
+
+        function sendEmail() {
+            // Implement email functionality
+            console.log('Send email functionality to be implemented');
+        }
+
+        function viewGrades() {
+            // Implement view grades functionality
+            console.log('View grades functionality to be implemented');
         }
     </script>
-    <script src="/js/dashboard-common.js"></script>
-    <script src="/js/teacher-dashboard.js"></script>
 </body>
 </html>

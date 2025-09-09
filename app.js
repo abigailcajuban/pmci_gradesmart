@@ -9,20 +9,23 @@ const sequelize = require('./config/database');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Import route handlers
+// Middleware setup
+app.use(cors());
+app.use(express.json());
+app.use(cookieParser());
+
+// Import and use routes
+const announcementRoutes = require('./routes/announcements');
+const publicRegisterRoute = require('./routes/publicRegister');
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
 const studentRoutes = require('./routes/students');
 const teacherRoutes = require('./routes/teachers');
 const academicRoutes = require('./routes/academics');
-const publicRegisterRoute = require('./routes/publicRegister');
-const dashboardRoutes = require('./routes/dashboard');
 const adminRoutes = require('./routes/admin');
+const dashboardRoutes = require('./routes/dashboard');
 
-// Middleware setup
-app.use(cors());
-app.use(express.json());
-app.use(cookieParser());
+app.use('/api/announcements', announcementRoutes);
 
 // Static file serving with cache control
 app.use('/static', express.static(path.join(__dirname, 'public'), {
@@ -49,31 +52,20 @@ app.use(express.static(path.join(__dirname, 'views'), {
     }
 }));
 
+// Import index route
+const indexRouter = require('./routes/index');
+
 // Setup route handlers
-app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/students', studentRoutes);
-app.use('/api/teachers', teacherRoutes);
-app.use('/api/academics', academicRoutes);
-app.use('/dashboard', dashboardRoutes);
-app.use('/admin', adminRoutes);
-
-// Public HTML routes
-app.get('/', (req, res) => {
-    res.redirect('/login.html');
-});
-
-// API Routes
+app.use('/', indexRouter);
 app.use('/api/register', publicRegisterRoute);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
-app.use('/api/students', studentRoutes);
+app.use('/api/students', studentRoutes); // Changed to plural for consistency
 app.use('/api/teachers', teacherRoutes);
 app.use('/api/academics', academicRoutes);
 
-// Protected dashboard routes
+// Dashboard and admin routes
 app.use('/dashboard', dashboardRoutes);
-app.use('/dashboard/admin', adminRoutes);
 app.use('/admin', adminRoutes);  // Mount admin routes at /admin
 
 // Error handling for file not found

@@ -31,8 +31,20 @@
                 </div>
                 <div class="user-profile">
                     <span id="username"></span>
-                    <img src="/images/default-avatar.png" alt="Profile" class="avatar">
-                    <button onclick="handleLogout()" class="logout-btn">Logout</button>
+                    <div class="avatar-circle" id="avatar"></div>
+                    <button class="logout-btn">Logout</button>
+                </div>
+                
+                <!-- Logout Confirmation Modal -->
+                <div class="modal-overlay" id="logoutModal">
+                    <div class="modal-content">
+                        <h2>Confirm Logout</h2>
+                        <p>Are you sure you want to log out?</p>
+                        <div class="modal-buttons">
+                            <button class="confirm-logout">Yes, Log out</button>
+                            <button class="cancel-logout">Cancel</button>
+                        </div>
+                    </div>
                 </div>
             </header>
 
@@ -81,6 +93,8 @@
     </div>
 
     <script src="/js/dashboard-common.js"></script>
+    <script src="/js/avatar.js"></script>
+    <script src="/js/logout.js"></script>
     <script>
         let gradesChart;
 
@@ -195,11 +209,44 @@
             });
         }
 
-        function handleLogout() {
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            window.location.href = '/login';
-        }
+        // Logout handling
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('logoutModal');
+            const logoutBtn = document.querySelector('.logout-btn');
+            const confirmLogoutBtn = document.querySelector('.confirm-logout');
+            const cancelLogoutBtn = document.querySelector('.cancel-logout');
+
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    modal.classList.add('active');
+                });
+            }
+
+            if (cancelLogoutBtn) {
+                cancelLogoutBtn.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    modal.classList.remove('active');
+                });
+            }
+
+            if (confirmLogoutBtn) {
+                confirmLogoutBtn.addEventListener('click', async function(event) {
+                    event.preventDefault();
+                    try {
+                        // Clear local storage
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('user');
+                        // Clear cookies
+                        document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                        // Redirect to root which should show login page
+                        window.location.href = '/';
+                    } catch (error) {
+                        console.error('Error during logout:', error);
+                    }
+                });
+            }
+        });
     </script>
 </body>
 </html>

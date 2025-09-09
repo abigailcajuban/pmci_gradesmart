@@ -4,7 +4,264 @@
     <title>My Profile - GradeSmart</title>
     <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/logout.js"></script>
+    <style>
+        /* Modal styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 4px;
+            padding: 20px;
+            width: 90%;
+            max-width: 320px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-content h2 {
+            color: #333;
+            font-size: 18px;
+            margin: 0 0 12px 0;
+            font-weight: 600;
+        }
+
+        .modal-content p {
+            color: #666;
+            margin: 0 0 20px 0;
+            font-size: 14px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .confirm-logout, .cancel-logout {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 100px;
+        }
+
+        .confirm-logout {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .confirm-logout:hover {
+            background-color: #c82333;
+        }
+
+        .cancel-logout {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .cancel-logout:hover {
+            background-color: #5a6268;
+        }
+
+        /* Profile styles */
+        .profile-content {
+            padding: 20px;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .profile-avatar-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .large-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 60px;
+            object-fit: cover;
+            border: 3px solid #4CAF50;
+        }
+
+        .avatar-upload {
+            display: none;
+        }
+
+        .change-avatar-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .change-avatar-btn:hover {
+            background: #45a049;
+        }
+
+        .edit-profile-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .edit-profile-btn:hover {
+            background: #1976D2;
+        }
+
+        .profile-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .detail-group {
+            margin-bottom: 20px;
+        }
+
+        .detail-group label {
+            display: block;
+            color: #666;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .detail-group p {
+            margin: 0;
+            font-size: 16px;
+            color: #333;
+            padding: 8px 0;
+        }
+
+        .detail-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            display: none;
+        }
+
+        .detail-group.editing p {
+            display: none;
+        }
+
+        .detail-group.editing input {
+            display: block;
+        }
+
+        .profile-actions {
+            display: none;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .save-btn, .cancel-btn {
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            border: none;
+        }
+
+        .save-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: #45a049;
+        }
+
+        .cancel-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .cancel-btn:hover {
+            background: #d32f2f;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 5px;
+            color: white;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .notification.success {
+            background: #4CAF50;
+        }
+
+        .notification.error {
+            background: #f44336;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="dashboard-container">
@@ -30,46 +287,80 @@
                 </div>
                 <div class="user-profile">
                     <span id="username"></span>
-                    <img src="/images/default-avatar.png" alt="Profile" class="avatar">
-                    <button onclick="handleLogout()" class="logout-btn">Logout</button>
+                    <div class="avatar-circle" id="avatar"></div>
+                    <button class="logout-btn">Logout</button>
+                </div>
+
+                <!-- Logout Confirmation Modal -->
+                <div class="modal-overlay" id="logoutModal">
+                    <div class="modal-content">
+                        <h2>Confirm Logout</h2>
+                        <p>Are you sure you want to log out?</p>
+                        <div class="modal-buttons">
+                            <button class="confirm-logout">Yes, Log out</button>
+                            <button class="cancel-logout">Cancel</button>
+                        </div>
+                    </div>
                 </div>
             </header>
 
             <div class="profile-content">
                 <div class="profile-card">
                     <div class="profile-header">
-                        <img src="/images/default-avatar.png" alt="Profile" class="large-avatar">
-                        <button class="edit-profile-btn">Edit Profile</button>
+                        <div class="profile-avatar-section">
+                            <img src="/images/default-avatar.png" alt="Profile" class="large-avatar" id="profileAvatar">
+                            <input type="file" id="avatarUpload" class="avatar-upload" accept="image/*">
+                            <button class="change-avatar-btn" onclick="document.getElementById('avatarUpload').click()">
+                                <i class="fas fa-camera"></i> Change Photo
+                            </button>
+                        </div>
+                        <button class="edit-profile-btn" onclick="startEditing()">
+                            <i class="fas fa-edit"></i> Edit Profile
+                        </button>
                     </div>
                     <div class="profile-details">
                         <div class="detail-group">
                             <label>Full Name</label>
                             <p id="fullName"></p>
+                            <input type="text" id="fullNameInput">
                         </div>
                         <div class="detail-group">
                             <label>Student ID</label>
                             <p id="studentId"></p>
+                            <input type="text" id="studentIdInput">
                         </div>
                         <div class="detail-group">
                             <label>Email</label>
                             <p id="email"></p>
+                            <input type="email" id="emailInput">
                         </div>
                         <div class="detail-group">
                             <label>Program</label>
                             <p id="program"></p>
+                            <input type="text" id="programInput">
                         </div>
                         <div class="detail-group">
                             <label>Year Level</label>
                             <p id="yearLevel"></p>
+                            <input type="text" id="yearLevelInput">
                         </div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="cancel-btn" onclick="cancelEditing()">Cancel</button>
+                        <button class="save-btn" onclick="saveProfile()">Save Changes</button>
                     </div>
                 </div>
             </div>
+            <div id="notification" class="notification"></div>
         </div>
     </div>
 
     <script src="/js/dashboard-common.js"></script>
+    <script src="/js/avatar.js"></script>
+    <script src="/js/logout.js"></script>
     <script>
+        let isEditing = false;
+
         window.addEventListener('load', async function() {
             const token = localStorage.getItem('token');
             const user = JSON.parse(localStorage.getItem('user'));
@@ -80,8 +371,12 @@
             }
 
             document.getElementById('username').textContent = user.username;
+            await loadProfile();
+        });
 
+        async function loadProfile() {
             try {
+                const token = localStorage.getItem('token');
                 const response = await fetch('/api/student/profile', {
                     headers: {
                         'Authorization': `Bearer ${token}`
@@ -94,22 +389,153 @@
                 updateProfile(profileData);
             } catch (error) {
                 console.error('Error loading profile:', error);
+                showNotification('Failed to load profile data', 'error');
+            }
+        }
+
+        function updateProfile(data) {
+            document.getElementById('fullName').textContent = data.name || '';
+            document.getElementById('studentId').textContent = data.student_number || '';
+            document.getElementById('email').textContent = data.email || '';
+            document.getElementById('program').textContent = data.program || '';
+            document.getElementById('yearLevel').textContent = data.grade_level || '';
+
+            // Update input fields
+            document.getElementById('fullNameInput').value = data.name || '';
+            document.getElementById('studentIdInput').value = data.student_number || '';
+            document.getElementById('emailInput').value = data.email || '';
+            document.getElementById('programInput').value = data.program || '';
+            document.getElementById('yearLevelInput').value = data.grade_level || '';
+        }
+
+        function startEditing() {
+            isEditing = true;
+            document.querySelectorAll('.detail-group').forEach(group => {
+                group.classList.add('editing');
+            });
+            document.querySelector('.profile-actions').style.display = 'flex';
+            document.querySelector('.edit-profile-btn').style.display = 'none';
+        }
+
+        function cancelEditing() {
+            isEditing = false;
+            document.querySelectorAll('.detail-group').forEach(group => {
+                group.classList.remove('editing');
+            });
+            document.querySelector('.profile-actions').style.display = 'none';
+            document.querySelector('.edit-profile-btn').style.display = 'flex';
+            loadProfile(); // Reset to original values
+        }
+
+        async function saveProfile() {
+            try {
+                const token = localStorage.getItem('token');
+                const updatedProfile = {
+                    name: document.getElementById('fullNameInput').value,
+                    email: document.getElementById('emailInput').value,
+                    student_number: document.getElementById('studentIdInput').value,
+                    program: document.getElementById('programInput').value,
+                    grade_level: document.getElementById('yearLevelInput').value
+                };
+
+                const response = await fetch('/api/student/profile/update', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updatedProfile)
+                });
+
+                if (!response.ok) throw new Error('Failed to update profile');
+
+                showNotification('Profile updated successfully', 'success');
+                cancelEditing();
+                await loadProfile();
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                showNotification('Failed to update profile', 'error');
+            }
+        }
+
+        // Handle avatar upload
+        document.getElementById('avatarUpload').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            try {
+                const formData = new FormData();
+                formData.append('avatar', file);
+
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/student/profile/avatar', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error('Failed to upload avatar');
+
+                const result = await response.json();
+                document.getElementById('profileAvatar').src = result.avatarUrl;
+                showNotification('Profile photo updated successfully', 'success');
+            } catch (error) {
+                console.error('Error uploading avatar:', error);
+                showNotification('Failed to update profile photo', 'error');
             }
         });
 
-        function updateProfile(data) {
-            document.getElementById('fullName').textContent = data.fullName;
-            document.getElementById('studentId').textContent = data.studentId;
-            document.getElementById('email').textContent = data.email;
-            document.getElementById('program').textContent = data.program;
-            document.getElementById('yearLevel').textContent = data.yearLevel;
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = 'block';
+
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
         }
 
-        function handleLogout() {
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            window.location.href = '/login';
-        }
+        // Logout handling
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('logoutModal');
+            const logoutBtn = document.querySelector('.logout-btn');
+            const confirmLogoutBtn = document.querySelector('.confirm-logout');
+            const cancelLogoutBtn = document.querySelector('.cancel-logout');
+
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    modal.classList.add('active');
+                });
+            }
+
+            if (cancelLogoutBtn) {
+                cancelLogoutBtn.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    modal.classList.remove('active');
+                });
+            }
+
+            if (confirmLogoutBtn) {
+                confirmLogoutBtn.addEventListener('click', async function(event) {
+                    event.preventDefault();
+                    try {
+                        // Clear local storage
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('user');
+                        // Clear cookies
+                        document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                        // Redirect to root which should show login page
+                        window.location.href = '/';
+                    } catch (error) {
+                        console.error('Error during logout:', error);
+                    }
+                });
+            }
+        });
     </script>
 </body>
 </html>

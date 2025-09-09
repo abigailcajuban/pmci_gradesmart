@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${PAGE_TITLE} - GradeSmart</title>
+    <link rel="stylesheet" href="/css/admin-nav.css">
+    <link rel="stylesheet" href="/css/admin-dashboard.css">
+    <link rel="stylesheet" href="/css/${PAGE_CSS}.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Navigation -->
+        <div id="nav-placeholder"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-header">
+                <h1>${PAGE_TITLE}</h1>
+                <div class="header-actions">
+                    <div class="search-bar">
+                        <input type="text" placeholder="Search...">
+                    </div>
+                    <div class="user-profile">
+                        <span id="username"></span>
+                        <button class="logout-btn">Logout</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page specific content goes here -->
+            <div class="dashboard-content">
+                ${PAGE_CONTENT}
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/admin-nav.js"></script>
+    <script src="/js/${PAGE_JS}.js"></script>
+</body>
+</html>

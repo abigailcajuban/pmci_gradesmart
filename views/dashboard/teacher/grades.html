@@ -4,7 +4,11 @@
     <title>Grades Management - GradeSmart</title>
     <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="/css/grades.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/teacher-profile.js"></script>
+    <link rel="stylesheet" href="/css/teacher-dashboard-new.css">
 </head>
 <body>
     <div class="dashboard-container">
@@ -24,41 +28,84 @@
 
         <!-- Main Content -->
         <main class="main-content">
-            <header class="content-header">
-                <h1>Grades Management</h1>
-                <div class="user-info">
-                    <span class="user-name" id="teacherName">Loading...</span>
-                    <a href="#" onclick="handleLogout()" class="logout-btn">Logout</a>
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>Grades Management</h1>
+                </div>
+                <div class="user-profile">
+                    <div class="avatar-circle" id="avatar">T</div>
+                    <button class="logout-btn">Logout</button>
+                </div>
+
+                <!-- Logout Confirmation Modal -->
+                <div id="logoutModal" class="modal">
+                    <div class="modal-content">
+                        <h2>Confirm Logout</h2>
+                        <p>Are you sure you want to log out?</p>
+                        <div class="modal-buttons">
+                            <button class="confirm-logout">Yes, Log out</button>
+                            <button class="cancel-logout">Cancel</button>
+                        </div>
+                    </div>
                 </div>
             </header>
 
-            <div class="content-body">
+            <div class="dashboard-content">
                 <div class="grades-container">
                     <div class="grades-controls">
                         <select id="classSelect" class="select-input">
                             <option value="">Select Class</option>
                         </select>
-                        <button class="btn primary" onclick="showInputGradesModal()">Input Grades</button>
+                        <button class="btn primary" onclick="showInputGradesModal()">
+                            <span class="material-icons">add</span>
+                            Input Grades
+                        </button>
                     </div>
-                    <div class="grades-table">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Student Name</th>
-                                    <th>Student ID</th>
-                                    <th>Midterm</th>
-                                    <th>Final</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="gradesTableBody">
-                                <!-- Grades will be populated here -->
-                            </tbody>
-                        </table>
+                    <div id="gradesContent">
+                        <div class="grades-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Student Name</th>
+                                        <th>Student ID</th>
+                                        <th>Midterm</th>
+                                        <th>Final</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="gradesTableBody">
+                                    <!-- Grades will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Empty state will be shown when no class is selected -->
+                        <div class="empty-state" id="emptyState" style="display: none;">
+                            <span class="material-icons">grade</span>
+                            <p>No grades data available</p>
+                            <p class="subtitle">Select a class and click "Input Grades" to get started</p>
+                        </div>
                     </div>
                 </div>
             </div>
         </main>
+    </div>
+
+    <!-- Grade Input Modal -->
+    <div id="gradeInputModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Input Student Grades</h2>
+                <button class="close-btn" onclick="hideModal()">&times;</button>
+            </div>
+            <form id="gradesForm" onsubmit="handleGradeSubmit(event)">
+                <div id="studentGradeInputs">
+                    <!-- Student grade inputs will be dynamically added here -->
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <button type="submit" class="btn primary" style="width: 100%;">Save Grades</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <script>

@@ -4,74 +4,11 @@
     <title>Admin Dashboard - GradeSmart</title>
     <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/dashboard-content.css">
-    <link rel="stylesheet" href="/css/admin-dashboard.css">
+    <link rel="stylesheet" href="/css/admin-main-dashboard.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="/static/js/dashboard-common.js"></script>
-    <script src="/static/js/admin-dashboard.js"></script>
-    <style>
-        .nav-menu {
-            margin-top: 2rem;
-        }
-        
-        .nav-item {
-            display: flex;
-            align-items: center;
-            padding: 1rem 1.5rem;
-            color: #333;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            border-radius: 8px;
-            margin: 0.5rem 1rem;
-        }
-
-        .nav-item i {
-            margin-right: 1rem;
-            width: 20px;
-            text-align: center;
-            font-size: 1.1rem;
-        }
-
-        .nav-item span {
-            font-size: 0.95rem;
-            font-weight: 500;
-        }
-
-        .nav-item:hover {
-            background: rgba(1, 104, 21, 0.1);
-            color: #016815;
-        }
-
-        .nav-item.active {
-            background: #016815;
-            color: white;
-        }
-
-        .nav-item.active i {
-            color: white;
-        }
-
-        .sidebar {
-            background: white;
-            border-right: 1px solid #e1e1e1;
-            padding-top: 2rem;
-            width: 280px;
-            position: fixed;
-            height: 100vh;
-            overflow-y: auto;
-        }
-
-        .logo {
-            padding: 0 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .logo img {
-            max-width: 150px;
-            height: auto;
-        }
-    </style>
+    <meta charset="UTF-8">
 </head>
 <body>
     <div class="dashboard-container">
@@ -81,28 +18,22 @@
                 <img src="/images/logo.jpg" alt="GradeSmart Logo">
             </div>
             <nav class="nav-menu">
-                <a href="/dashboard/admin" class="nav-item active">
-                    <i class="fas fa-tachometer-alt"></i>
+                <a href="/admin" class="nav-item active">
                     <span>Dashboard</span>
                 </a>
-                <a href="/dashboard/admin/users" class="nav-item">
-                    <i class="fas fa-users"></i>
+                <a href="/admin/users" class="nav-item">
                     <span>Manage Users</span>
                 </a>
-                <a href="/dashboard/admin/grades" class="nav-item">
-                    <i class="fas fa-chart-line"></i>
+                <a href="/admin/grades" class="nav-item">
                     <span>Grade Monitoring</span>
                 </a>
-                <a href="/dashboard/admin/academic" class="nav-item">
-                    <i class="fas fa-graduation-cap"></i>
+                <a href="/admin/academic" class="nav-item">
                     <span>Academic Management</span>
                 </a>
-                <a href="/dashboard/admin/requests" class="nav-item">
-                    <i class="fas fa-tasks"></i>
+                <a href="/admin/requests" class="nav-item">
                     <span>Request Management</span>
                 </a>
                 <a href="/admin/announcements" class="nav-item">
-                    <i class="fas fa-bullhorn"></i>
                     <span>Create Announcements</span>
                 </a>
             </nav>
@@ -115,125 +46,163 @@
                 <div class="header-title">
                     <h1>Admin Dashboard</h1>
                 </div>
-                <div class="user-profile">
-                    <span id="username"></span>
-                    <div class="avatar-circle" id="avatar"></div>
-                    <button class="logout-btn">Logout</button>
+                <div class="header-actions">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search...">
+                    </div>
+                    <div class="notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    <div class="user-profile">
+                        <span id="username"></span>
+                        <div class="avatar-circle" id="avatar"></div>
+                        <button class="logout-btn">Logout</button>
+                    </div>
                 </div>
-
-                <style>
-                    .avatar-circle {
-                        width: 40px;
-                        height: 40px;
-                        background-color: #016815;
-                        border-radius: 50%;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        color: white;
-                        font-size: 18px;
-                        font-weight: bold;
-                        margin: 0 10px;
-                    }
-
-                    .main-content {
-                        margin-left: 280px;
-                        padding: 2rem;
-                        background: #f8f9fa;
-                        min-height: 100vh;
-                    }
-
-                    .dashboard-header {
-                        background: white;
-                        padding: 1rem 2rem;
-                        border-radius: 12px;
-                        box-shadow: 0 2px 4px rgba(0,0,0,0.04);
-                        margin-bottom: 2rem;
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                    }
-
-                    .header-title h1 {
-                        color: #333;
-                        font-size: 1.5rem;
-                        font-weight: 600;
-                        margin: 0;
-                    }
-
-                    .user-profile {
-                        display: flex;
-                        align-items: center;
-                    }
-
-                    .logout-btn {
-                        background: #f44336;
-                        color: white;
-                        border: none;
-                        padding: 0.5rem 1rem;
-                        border-radius: 6px;
-                        cursor: pointer;
-                        font-weight: 500;
-                        transition: background 0.3s ease;
-                    }
-
-                    .logout-btn:hover {
-                        background: #d32f2f;
-                    }
-                </style>
             </header>
 
             <!-- Dashboard Content -->
             <div class="dashboard-content">
-                <!-- Top Stats Grid -->
+                <!-- Quick Stats -->
                 <div class="stats-container">
                     <div class="stat-card">
-                        <h3>Total Users</h3>
-                        <p id="total-users">0</p>
+                        <i class="fas fa-users"></i>
+                        <div class="stat-info">
+                            <h3>Total Students</h3>
+                            <p id="total-students">256</p>
+                            <span class="stat-change">+12% this month</span>
+                        </div>
                     </div>
                     <div class="stat-card">
-                        <h3>Active Classes</h3>
-                        <p id="active-classes">0</p>
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <div class="stat-info">
+                            <h3>Total Teachers</h3>
+                            <p id="total-teachers">32</p>
+                            <span class="stat-change">+3 new</span>
+                        </div>
                     </div>
                     <div class="stat-card">
-                        <h3>System Status</h3>
-                        <p id="system-status">Operational</p>
+                        <i class="fas fa-book"></i>
+                        <div class="stat-info">
+                            <h3>Active Classes</h3>
+                            <p id="active-classes">48</p>
+                            <span class="stat-change">Current semester</span>
+                        </div>
                     </div>
-                </div>
-
-                <!-- Charts Section -->
-                <div class="charts-row">
-                    <div class="chart-card enrollment-chart">
-                        <h3>Enrollment Statistics</h3>
-                        <canvas id="enrollmentStats"></canvas>
-                    </div>
-                    <div class="chart-card user-distribution">
-                        <h3>User Distribution</h3>
-                        <canvas id="userDistribution"></canvas>
-                    </div>
-                    <div class="quick-actions">
-                        <h3>Quick Actions</h3>
-                        <div class="action-buttons">
-                            <button class="action-btn" onclick="showAddUserModal()">Add User</button>
-                            <button class="action-btn" onclick="showAddClassModal()">Add Class</button>
-                            <button class="action-btn" onclick="showSystemSettings()">System Settings</button>
-                            <button class="action-btn" onclick="generateReport()">Generate Report</button>
+                    <div class="stat-card">
+                        <i class="fas fa-graduation-cap"></i>
+                        <div class="stat-info">
+                            <h3>Graduates</h3>
+                            <p id="total-graduates">89</p>
+                            <span class="stat-change">Last batch</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Main Content Area -->
-                <div class="main-grid">
-                    <div class="content-card system-overview">
-                        <h3>System Overview</h3>
-                        <div class="system-metrics">
-                            <div id="system-alerts" class="metrics-section">
-                                <h4>Recent Alerts</h4>
-                                <div class="alerts-list"></div>
+                <!-- Charts Section -->
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Enrollment Trend</h3>
+                            <div class="chart-actions">
+                                <button class="chart-filter active">Monthly</button>
+                                <button class="chart-filter">Yearly</button>
                             </div>
-                            <div id="system-performance" class="metrics-section">
-                                <h4>Performance Metrics</h4>
-                                <div class="performance-stats"></div>
+                        </div>
+                        <canvas id="enrollmentChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Grade Distribution</h3>
+                            <div class="chart-actions">
+                                <button class="chart-filter active">All Classes</button>
+                                <button class="chart-filter">By Department</button>
+                            </div>
+                        </div>
+                        <canvas id="gradeDistribution"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bottom Sections -->
+                <div class="bottom-container">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h3>Recent Activities</h3>
+                            <button class="view-all">View All</button>
+                        </div>
+                        <div class="activity-list">
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <div class="activity-details">
+                                    <p class="activity-title">New Student Registration</p>
+                                    <p class="activity-desc">John Smith has been registered</p>
+                                    <p class="activity-time">2 hours ago</p>
+                                </div>
+                                <div class="activity-status">
+                                    <span class="status-badge new">New</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-edit"></i>
+                                </div>
+                                <div class="activity-details">
+                                    <p class="activity-title">Grade Update</p>
+                                    <p class="activity-desc">Math Class A grades updated</p>
+                                    <p class="activity-time">3 hours ago</p>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-bullhorn"></i>
+                                </div>
+                                <div class="activity-details">
+                                    <p class="activity-title">New Announcement</p>
+                                    <p class="activity-desc">School meeting scheduled</p>
+                                    <p class="activity-time">5 hours ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h3>System Notifications</h3>
+                            <button class="view-all">View All</button>
+                        </div>
+                        <div class="notification-list">
+                            <div class="notification-item">
+                                <div class="notification-icon warning">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="notification-details">
+                                    <p class="notification-title">Server Load High</p>
+                                    <p class="notification-desc">System performance might be affected</p>
+                                    <p class="notification-time">1 hour ago</p>
+                                </div>
+                            </div>
+                            <div class="notification-item">
+                                <div class="notification-icon success">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="notification-details">
+                                    <p class="notification-title">Backup Completed</p>
+                                    <p class="notification-desc">Database backup successful</p>
+                                    <p class="notification-time">4 hours ago</p>
+                                </div>
+                            </div>
+                            <div class="notification-item">
+                                <div class="notification-icon info">
+                                    <i class="fas fa-info-circle"></i>
+                                </div>
+                                <div class="notification-details">
+                                    <p class="notification-title">System Update</p>
+                                    <p class="notification-desc">New version available</p>
+                                    <p class="notification-time">1 day ago</p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -242,55 +211,87 @@
         </div>
     </div>
 
-    <script src="/static/js/dashboard-common.js"></script>
-    <script src="/static/js/admin-dashboard.js"></script>
+    <!-- Logout Confirmation Modal -->
+    <div class="modal-overlay" id="logoutModal">
+        <div class="modal-content">
+            <h2>Confirm Logout</h2>
+            <p>Are you sure you want to log out?</p>
+            <div class="modal-buttons">
+                <button class="confirm-logout">Yes, Log out</button>
+                <button class="cancel-logout">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/admin-dashboard.js"></script>
+    <script src="/js/logout.js"></script>
     <script>
-        // Logout function
-        async function handleLogout() {
-            // Clear local storage
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            
-            // Clear the auth cookie
-            document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-            
-            // Redirect to login page
-            window.location.href = '/login';
-        }
-
-        // Initialize admin-specific dashboard features
-        async function updateDashboardContent(data) {
-            const usersList = document.getElementById('users-list');
-            const classesList = document.getElementById('classes-list');
-            const systemSettings = document.getElementById('system-settings');
-
-            if (data.users) {
-                usersList.innerHTML = data.users.length ?
-                    data.users.map(u => `<div class="user-item">${u.username} (${u.role})</div>`).join('') :
-                    '<p>No users found</p>';
+        // Initialize Charts
+        const enrollmentCtx = document.getElementById('enrollmentChart').getContext('2d');
+        new Chart(enrollmentCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Students',
+                    data: [150, 180, 200, 220, 240, 256],
+                    borderColor: '#016815',
+                    tension: 0.4,
+                    fill: true,
+                    backgroundColor: 'rgba(1, 104, 21, 0.1)'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
             }
-
-            if (data.classes) {
-                classesList.innerHTML = data.classes.length ?
-                    data.classes.map(c => `<div class="class-item">${c.name}</div>`).join('') :
-                    '<p>No classes yet</p>';
-            }
-
-            if (data.systemSettings) {
-                systemSettings.innerHTML = '<pre>' + JSON.stringify(data.systemSettings, null, 2) + '</pre>';
-            }
-        }
-
-        // Handle add user button
-        document.getElementById('add-user-btn').addEventListener('click', () => {
-            // Add user functionality here
-            console.log('Add user clicked');
         });
 
-        // Handle add class button
-        document.getElementById('add-class-btn').addEventListener('click', () => {
-            // Add class functionality here
-            console.log('Add class clicked');
+        const gradeCtx = document.getElementById('gradeDistribution').getContext('2d');
+        new Chart(gradeCtx, {
+            type: 'bar',
+            data: {
+                labels: ['A', 'B', 'C', 'D', 'F'],
+                datasets: [{
+                    label: 'Students',
+                    data: [45, 85, 65, 40, 21],
+                    backgroundColor: '#016815'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Avatar Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            const avatar = document.getElementById('avatar');
+            const username = document.getElementById('username');
+            
+            // Get admin info from local storage or API
+            const adminName = 'Admin'; // Replace with actual admin name
+            username.textContent = adminName;
+            avatar.textContent = adminName.charAt(0).toUpperCase();
         });
     </script>
 </body>
