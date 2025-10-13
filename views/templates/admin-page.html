@@ -21,9 +21,18 @@
                     <div class="search-bar">
                         <input type="text" placeholder="Search...">
                     </div>
-                    <div class="user-profile">
-                        <span id="username"></span>
-                        <button class="logout-btn">Logout</button>
+                    <div class="user-profile dropdown" id="userDropdown">
+                        <div class="avatar-wrapper" tabindex="0" id="avatarBtn" aria-haspopup="true" aria-expanded="false">
+                            <img src="/images/default-avatar.png" alt="Avatar" class="avatar-img" id="avatarImg">
+                            <span class="username" id="username"></span>
+                            <i class="chevron">▾</i>
+                        </div>
+                        <div class="dropdown-menu" id="dropdownMenu" aria-label="User menu">
+                            <a href="/dashboard/profile" class="dropdown-item">Profile</a>
+                            <a href="/dashboard/roles" class="dropdown-item">Roles</a>
+                            <a href="/" class="dropdown-item">Visit Official Website</a>
+                            <a href="/logout" class="dropdown-item logout-link">Logout</a>
+                        </div>
                     </div>
                 </div>
             </div>

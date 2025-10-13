@@ -1,7 +1,10 @@
 const express = require('express');
 const router = express.Router();
+
 const path = require('path');
 const authController = require('../controllers/authController');
+const User = require('../models/User');
+const { Op } = require('sequelize');
 
 // Authentication routes
 router.post('/login', authController.login);

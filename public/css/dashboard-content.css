@@ -85,7 +85,13 @@ section h2 {
     font-weight: 600;
     margin-bottom: 1rem;
 }
-
+.chart-card canvas {
+    width: 80% !important;   /* relative sizing */
+    height: auto !important;
+    max-width: 350px;
+    display: block;
+    margin: 0 auto;
+}
 /* Bottom Container */
 .bottom-container {
     display: grid;

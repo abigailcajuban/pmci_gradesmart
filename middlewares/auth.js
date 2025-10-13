@@ -15,6 +15,8 @@ function authenticate(req, res, next) {
       token = req.cookies.token;
     }
     
+    console.log('Token found:', token ? 'Yes' : 'No');
+    
     if (!token) {
       console.log('No token found in request');
       return res.status(401).json({ 
@@ -43,9 +45,13 @@ function authenticate(req, res, next) {
 
 function authorize(roles) {
   return (req, res, next) => {
+    console.log('Authorizing user:', req.user?.role, 'for roles:', roles);
     if (!req.user) {
       console.log('No user found in request');
-      return res.status(401).json({ error: 'Authentication required' });
+      return res.status(401).json({ 
+        error: 'Authentication required',
+        redirectUrl: '/login'
+      });
     }
 
     if (!req.user.role || !roles.includes(req.user.role)) {

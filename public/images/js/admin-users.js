@@ -16,7 +16,7 @@ logoutBtn.addEventListener('click', handleLogout);
 // Functions
 async function loadUsers() {
     try {
-        const response = await fetch('/api/users');
+            const response = await fetch('/admin/api/users');
         if (!response.ok) {
             throw new Error('Failed to fetch users');
         }
@@ -52,7 +52,7 @@ function displayUsers(users) {
 
 async function showAddUserModal() {
     // Create modal HTML
-    const modalHTML = `
+            const response = await fetch('/admin/api/users', {
         <div class="modal">
             <div class="modal-content">
                 <div class="modal-header">
@@ -95,7 +95,7 @@ async function showAddUserModal() {
     document.body.insertAdjacentHTML('beforeend', modalHTML);
 
     // Get modal elements
-    const modal = document.querySelector('.modal');
+            const response = await fetch(`/admin/api/users/${userId}`);
     const closeBtn = document.querySelector('.close');
     const cancelBtn = document.querySelector('.btn-cancel');
     const form = document.getElementById('addUserForm');
@@ -144,7 +144,7 @@ async function showAddUserModal() {
 
             await loadUsers();
             modal.remove();
-        } catch (error) {
+                    const response = await fetch(`/admin/api/users/${userId}`, {
             console.error('Error:', error);
             alert('Failed to add user. Please try again.');
         }
@@ -273,7 +273,7 @@ async function deleteUser(userId) {
     }
 
     try {
-        const response = await fetch(`/api/users/${userId}`, {
+            const response = await fetch(`/admin/api/users/${userId}`, {
             method: 'DELETE'
         });
 

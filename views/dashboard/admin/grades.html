@@ -6,149 +6,290 @@
     <title>Grade Monitoring - GradeSmart</title>
     <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/dashboard-content.css">
-    <link rel="stylesheet" href="/css/admin-nav.css">
-    <link rel="stylesheet" href="/css/admin-dashboard.css">
+    <link rel="stylesheet" href="/css/admin-nav-modern.css">
+    <link rel="stylesheet" href="/css/toggle-button.css">
+    <link rel="stylesheet" href="/css/admin-main-dashboard.css">
     <link rel="stylesheet" href="/css/admin-grades.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Avatar and dropdown container */
+        .user-profile { position: relative; margin-left: auto; }
+        .avatar-circle { width: 40px; height: 40px; background-color: #016815; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; font-weight: bold; margin: 0 8px 0 0; flex-shrink: 0; border: 2px solid #ffffff; }
+        .avatar-wrapper { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; position: relative; user-select: none; padding: 6px; border-radius: 50px; transition: background-color 0.2s; }
+        .avatar-wrapper:hover { background-color: rgba(1, 104, 21, 0.1); }
+        .avatar-wrapper .username { font-weight: 600; color: #222; margin-right: 4px; }
+        .avatar-wrapper .chevron { color: #016815; font-size: 14px; transition: transform 0.2s; }
+        .avatar-wrapper[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+        .dropdown-menu { display: none; position: absolute; right: 0; top: calc(100% + 8px); background: #fff; min-width: 220px; max-width: calc(100vw - 32px); white-space: normal; word-wrap: break-word; border-radius: 12px; box-shadow: 0 8px 24px rgba(1,104,21,0.15); padding: 8px 0; z-index: 2200; border: 1px solid #e0f2e9; font-size: 0.95rem; }
+        .dropdown-menu .dropdown-item { display: flex; align-items: center; padding: 10px 16px; color: #222; text-decoration: none; transition: all 0.2s ease; margin: 0 4px; border-radius: 8px; }
+        .dropdown-menu .dropdown-item:hover { background-color: #e0f2e9; color: #016815; }
+        .dropdown-menu .dropdown-item:hover .dropdown-icon { transform: scale(1.1); }
+        .dropdown-icon { margin-right: 12px; color: #016815; width: 16px; transition: transform 0.2s; }
+        .dropdown-menu .dropdown-item:not(:last-child) { margin-bottom: 2px; }
+    </style>
+    <style>
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            transition: margin-left 0.3s ease;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .sidebar.collapsed + .main-content {
+            margin-left: 0;
+        }
+
+        .charts-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .grade-tables {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select, .export-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+        }
+
+        .export-btn {
+            background: #006400;
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .grade-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .grade-table th, .grade-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        .grade-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.875rem;
+        }
+
+        .status-passing { background: #e8f5e9; color: #2e7d32; }
+        .status-warning { background: #fff3e0; color: #ef6c00; }
+        .status-failing { background: #ffebee; color: #c62828; }
+
+        .grade-value {
+            font-weight: 500;
+        }
+
+        .grade-value.high { color: #2e7d32; }
+        .grade-value.medium { color: #ef6c00; }
+        .grade-value.low { color: #c62828; }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="dashboard-container">
         <!-- Sidebar -->
-        <aside class="sidebar">
+        <aside class="sidebar" id="sidebar">
             <div class="logo">
                 <img src="/images/logo.jpg" alt="GradeSmart Logo">
+                <div class="school-name">
+                    <span>Philippine Malabon</span>
+                    <span>Cultural Institute</span>
+                    <div class="school-contact">
+                        <div>9 Azucena St., Longos, Malabon City, Metro Manila, Philippines</div>
+                        <div>Tel.: (02)8441-1619 • (639)77-3466393</div>
+                        <div>Email: philmalcultural58@gmail.com</div>
+                    </div>
+                </div>
             </div>
             <nav class="nav-menu">
-                <a href="/admin" class="nav-item">
+                <a href="/admin" class="nav-item" data-title="Dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
                     <span>Dashboard</span>
                 </a>
-                <a href="/admin/users" class="nav-item">
+                <a href="/admin/users" class="nav-item" data-title="Manage Users">
+                    <i class="fas fa-user-cog"></i>
                     <span>Manage Users</span>
                 </a>
-                <a href="/admin/grades" class="nav-item active">
+                <a href="/admin/enrollment" class="nav-item" data-title="Student Enrollment">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Student Enrollment</span>
+                </a>
+                <a href="/admin/grades" class="nav-item active" data-title="Grade Monitoring">
+                    <i class="fas fa-chart-line"></i>
                     <span>Grade Monitoring</span>
                 </a>
-                <a href="/admin/academic" class="nav-item">
+                <a href="/admin/academic" class="nav-item" data-title="Academic Management">
+                    <i class="fas fa-graduation-cap"></i>
                     <span>Academic Management</span>
                 </a>
-                <a href="/admin/requests" class="nav-item">
+                <a href="/admin/requests" class="nav-item" data-title="Request Management">
+                    <i class="fas fa-clipboard-list"></i>
                     <span>Request Management</span>
                 </a>
-                <a href="/admin/announcements" class="nav-item">
+                <a href="/admin/announcements" class="nav-item" data-title="Announcements">
+                    <i class="fas fa-bullhorn"></i>
                     <span>Create Announcements</span>
                 </a>
-            </nav>
         </aside>
 
+        <!-- Toggle Button -->
+        <button id="sidebarToggle" class="nav-toggle">
+            <span class="hamburger"></span>
+        </button>
+
         <main class="main-content">
-            <div class="content-header">
-                <h1>Grade Monitoring</h1>
+            <!-- Header -->
+            <header class="dashboard-header">
+                 <div class="header-title">
+                    <h1></h1>
+                </div>
                 <div class="header-actions">
                     <div class="search-bar">
                         <i class="fas fa-search"></i>
                         <input type="text" placeholder="Search students...">
                     </div>
-                    <div class="user-profile">
-                        <span>Admin</span>
-                        <span class="admin-initial">A</span>
-                        <button class="logout-btn">Logout</button>
+                    <div class="notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    <div class="user-profile dropdown" id="userDropdown">
+                        <div class="avatar-wrapper" tabindex="0" id="avatarBtn" aria-haspopup="true" aria-expanded="false">
+                            <div class="avatar-circle" id="avatar"></div>
+                            <span class="username" id="username"></span>
+                            <i class="chevron">▾</i>
+                        </div>
+                        <div class="dropdown-menu" id="dropdownMenu" aria-label="User menu">
+                            <div class="dropdown-item">
+                                <i class="fas fa-user-shield dropdown-icon"></i> Administrator
+                            </div>
+                            <a href="https://www.facebook.com/PMCI1958" class="dropdown-item" target="_blank">
+                                <i class="fab fa-facebook dropdown-icon"></i> Visit Official Facebook Page
+                            </a>
+                            <button class="dropdown-item logout-link" id="logoutTrigger" style="border:none;background:none;">
+                                <i class="fas fa-sign-out-alt dropdown-icon"></i> Logout
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </header>
 
-            <!-- Stats Cards -->
+            <!-- Quick Stats -->
             <div class="stats-container">
                 <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-users"></i>
-                    </div>
+                    <i class="fas fa-users" style="font-size: 2rem; color: #006400;"></i>
                     <div class="stat-info">
                         <h3>Total Students</h3>
-                        <p class="stat-value">450</p>
-                        <span class="stat-change positive">+5.2% from last term</span>
+                        <p style="font-size: 1.5rem; font-weight: 600; margin: 0.5rem 0;">450</p>
+                        <span class="stat-change" style="color: #4CAF50;">+5.2% from last term</span>
                     </div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-graduation-cap"></i>
-                    </div>
+                    <i class="fas fa-graduation-cap" style="font-size: 2rem; color: #006400;"></i>
                     <div class="stat-info">
                         <h3>Passing Rate</h3>
-                        <p class="stat-value">85%</p>
-                        <span class="stat-change positive">+2.3% from last term</span>
+                        <p style="font-size: 1.5rem; font-weight: 600; margin: 0.5rem 0;">85%</p>
+                        <span class="stat-change" style="color: #4CAF50;">+2.3% from last term</span>
                     </div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
+                    <i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: #006400;"></i>
                     <div class="stat-info">
-                        <h3>At Risk</h3>
-                        <p class="stat-value">45</p>
-                        <span class="stat-change">Needs attention</span>
+                        <h3>At Risk Students</h3>
+                        <p style="font-size: 1.5rem; font-weight: 600; margin: 0.5rem 0;">45</p>
+                        <span class="stat-change" style="color: #FF9800;">Needs attention</span>
                     </div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-chart-line"></i>
-                    </div>
+                    <i class="fas fa-chart-line" style="font-size: 2rem; color: #006400;"></i>
                     <div class="stat-info">
                         <h3>Average Grade</h3>
-                        <p class="stat-value">82.5</p>
-                        <span class="stat-change positive">+1.2 points</span>
-                    </div>
-                </div>
-            </div>
-                    </div>
-                    <div class="user-profile">
-                        <span id="username"></span>
-                        <div class="avatar-circle" id="avatar"></div>
-                        <button class="logout-btn">Logout</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Stats Overview -->
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>Total Students</h3>
-                        <p class="stat-value">450</p>
-                        <span class="stat-change positive">+5.2% from last term</span>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-graduation-cap"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>Passing Rate</h3>
-                        <p class="stat-value">85%</p>
-                        <span class="stat-change positive">+2.3% from last term</span>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>At Risk</h3>
-                        <p class="stat-value">45</p>
-                        <span class="stat-change negative">+3.1% from last term</span>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>High Achievers</h3>
-                        <p class="stat-value">120</p>
-                        <span class="stat-change positive">+1.8% from last term</span>
+                        <p style="font-size: 1.5rem; font-weight: 600; margin: 0.5rem 0;">82.5</p>
+                        <span class="stat-change" style="color: #4CAF50;">+1.2 points</span>
                     </div>
                 </div>
             </div>
@@ -156,8 +297,8 @@
             <!-- Grade Analytics -->
             <div class="charts-section">
                 <div class="section-header">
-                    <h2>Grade Analytics</h2>
-                    <select class="chart-select">
+                    <h2 style="color: #333; font-size: 1.5rem; font-weight: 600;">Grade Analytics</h2>
+                    <select class="chart-select" style="padding: 0.5rem 1rem; border: 1px solid #ddd; border-radius: 5px; background: white;">
                         <option value="term1">Term 1</option>
                         <option value="term2">Term 2</option>
                         <option value="term3">Term 3</option>
@@ -339,6 +480,60 @@
             if (numGrade >= 75) return 'medium';
             return 'low';
         }
+    </script>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="modal-overlay" id="logoutModal">
+        <div class="modal-content">
+            <h2>Confirm Logout</h2>
+            <p>Are you sure you want to log out?</p>
+            <div class="modal-buttons">
+                <button class="confirm-logout">Yes, Log out</button>
+                <button class="cancel-logout">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/admin-nav.js"></script>
+    <style>
+        .avatar-wrapper{display:flex;align-items:center;gap:8px;cursor:pointer}
+    .avatar-circle{width:40px;height:40px;border-radius:50%;background:#016815;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;border:2px solid #ffffff;font-size:18px;margin:0 8px 0 0;flex-shrink:0}
+        .username{font-weight:600}
+        .dropdown-menu{position:absolute;right:20px;top:64px;background:#fff;border:1px solid #e3e3e3;padding:8px 0;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.08);display:none;min-width:220px;z-index:1200}
+        .dropdown-item{padding:8px 16px;font-size:14px;color:#222;display:flex;align-items:center;gap:10px}
+        .dropdown-icon{width:18px;text-align:center}
+    </style>
+
+    <script src="/js/avatar.js"></script>
+    <script src="/js/logout.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const toggleBtn = document.getElementById('sidebarToggle');
+            
+            // Load saved state
+            const isSidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isSidebarCollapsed) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+            }
+
+            // Add click event listener
+            toggleBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+                localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+            });
+
+            // Add tooltips to nav items
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                const text = item.querySelector('span').textContent;
+                item.setAttribute('data-title', text);
+            });
+        });
     </script>
 </body>
 </html>

@@ -5,6 +5,8 @@
     <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/dashboard-content.css">
     <link rel="stylesheet" href="/css/announcements.css">
+    <link rel="stylesheet" href="/css/admin-nav-modern.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="/js/teacher-profile.js"></script>
@@ -13,32 +15,75 @@
 <body>
     <div class="dashboard-container">
         <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="logo">
+        <aside class="sidebar" id="sidebar">
+           <div class="logo">
                 <img src="/images/logo.jpg" alt="GradeSmart Logo">
+                <div class="school-name">
+                    <span>Philippine Malabon</span>
+                    <span>Cultural Institute</span>
+                        <div class="school-contact">
+                            <div>9 Azucena St., Longos, Malabon City, Metro Manila, Philippines</div>
+                            <div>Tel.: (02)8441-1619 • (639)77-3466393</div>
+                            <div>Email: philmalcultural58@gmail.com</div>
+                        </div>
+                </div>
             </div>
             <nav class="nav-menu">
-                <a href="/dashboard/teacher" class="nav-item"><span>Dashboard</span></a>
-                <a href="/dashboard/teacher/schedule" class="nav-item"><span>Class Schedule</span></a>
-                <a href="/dashboard/teacher/grades" class="nav-item"><span>Grades</span></a>
-                <a href="/dashboard/teacher/students" class="nav-item"><span>Student List</span></a>
-                <a href="/dashboard/teacher/announcements" class="nav-item active"><span>Announcements</span></a>
+                <a href="/dashboard/teacher" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/dashboard/teacher/schedule" class="nav-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Class Schedule</span>
+                </a>
+                <a href="/dashboard/teacher/grades" class="nav-item">
+                    <i class="fas fa-star"></i>
+                    <span>Grades</span>
+                </a>
+                <a href="/dashboard/teacher/students" class="nav-item">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>Student List</span>
+                </a>
+                <a href="/dashboard/teacher/announcements" class="nav-item active">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Announcements</span>
+                </a>
             </nav>
         </aside>
+
+        <!-- Toggle Button -->
+        <button id="sidebarToggle" class="nav-toggle">
+            <span class="hamburger"></span>
+        </button>
 
         <!-- Main Content -->
         <main class="main-content">
             <header class="dashboard-header">
                 <div class="header-title">
-                    <h1>Announcements</h1>
+                    <h1></h1>
                 </div>
-                <div class="user-profile">
-                    <div class="avatar-circle" id="avatar">T</div>
-                    <button class="logout-btn">Logout</button>
+                <div class="user-profile dropdown" id="userDropdown">
+                    <div class="avatar-wrapper" tabindex="0" id="avatarBtn" aria-haspopup="true" aria-expanded="false">
+                        <div class="avatar-circle" id="avatar"></div>
+                        <span class="username" id="username"></span>
+                        <i class="chevron">▾</i>
+                    </div>
+                    <div class="dropdown-menu" id="dropdownMenu" aria-label="User menu">
+                        <div class="dropdown-item">
+                            <i class="fas fa-chalkboard-teacher dropdown-icon"></i> Teacher
+                        </div>
+                        <a href="https://www.facebook.com/PMCI1958" class="dropdown-item" target="_blank">
+                            <i class="fab fa-facebook dropdown-icon"></i> Visit Official Facebook Page
+                        </a>
+                        <button class="dropdown-item logout-link" id="logoutTrigger" style="border:none;background:none;">
+                            <i class="fas fa-sign-out-alt dropdown-icon"></i> Logout
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Logout Confirmation Modal -->
-                <div id="logoutModal" class="modal">
+                <div class="modal-overlay" id="logoutModal">
                     <div class="modal-content">
                         <h2>Confirm Logout</h2>
                         <p>Are you sure you want to log out?</p>
@@ -48,27 +93,158 @@
                         </div>
                     </div>
                 </div>
+
+                <style>
+                    /* Avatar and dropdown container */
+                    .user-profile {
+                        position: relative;
+                        margin-left: auto;
+                    }
+
+                    /* Avatar circle */
+                    .avatar-circle {
+                        width: 40px;
+                        height: 40px;
+                        background-color: #016815;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        color: white;
+                        font-size: 18px;
+                        font-weight: bold;
+                        margin: 0 8px 0 0;
+                        flex-shrink: 0;
+                        border: 2px solid #ffffff;
+                    }
+
+                    /* Avatar wrapper / clickable */
+                    .avatar-wrapper {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                        cursor: pointer;
+                        position: relative;
+                        user-select: none;
+                        padding: 6px;
+                        border-radius: 50px;
+                        transition: background-color 0.2s;
+                    }
+
+                    .avatar-wrapper:hover {
+                        background-color: rgba(1, 104, 21, 0.1);
+                    }
+
+                    /* Username / last name beside avatar */
+                    .avatar-wrapper .username {
+                        font-weight: 600;
+                        color: #222;
+                        margin-right: 4px;
+                    }
+
+                    .avatar-wrapper .chevron {
+                        color: #016815;
+                        font-size: 14px;
+                        transition: transform 0.2s;
+                    }
+
+                    .avatar-wrapper[aria-expanded="true"] .chevron {
+                        transform: rotate(180deg);
+                    }
+
+                    /* Dropdown menu hidden by default and positioned */
+                    .dropdown-menu {
+                        display: none;
+                        position: absolute;
+                        right: 0;
+                        top: calc(100% + 8px);
+                        background: #fff;
+                        min-width: 220px;
+                        max-width: calc(100vw - 32px);
+                        white-space: normal;
+                        word-wrap: break-word;
+                        border-radius: 12px;
+                        box-shadow: 0 8px 24px rgba(1,104,21,0.15);
+                        padding: 8px 0;
+                        z-index: 2200;
+                        border: 1px solid #e0f2e9;
+                        font-size: 0.95rem;
+                    }
+
+                    .dropdown-menu .dropdown-item {
+                        display: flex;
+                        align-items: center;
+                        padding: 10px 16px;
+                        color: #222;
+                        text-decoration: none;
+                        transition: all 0.2s ease;
+                        margin: 0 4px;
+                        border-radius: 8px;
+                    }
+
+                    .dropdown-menu .dropdown-item:hover {
+                        background-color: #e0f2e9;
+                        color: #016815;
+                    }
+
+                    .dropdown-menu .dropdown-item:hover .dropdown-icon {
+                        transform: scale(1.1);
+                    }
+
+                    .dropdown-icon {
+                        margin-right: 12px;
+                        color: #016815;
+                        width: 16px;
+                        transition: transform 0.2s;
+                    }
+
+                    /* Divider for dropdown sections */
+                    .dropdown-menu .dropdown-item:not(:last-child) {
+                        margin-bottom: 2px;
+                    }
+
+                    /* Modal overlay styling */
+                    .modal-overlay {
+                        display: none;
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        background: rgba(0, 0, 0, 0.5);
+                        z-index: 2500;
+                        justify-content: center;
+                        align-items: center;
+                    }
+
+                    .modal-overlay.active {
+                        display: flex;
+                    }
+                </style>
             </header>
 
             <div class="dashboard-content">
                 <div class="announcements-container">
-                    <div class="announcements-controls">
-                        <button class="btn primary" onclick="showCreateAnnouncementModal()">
-                            <span class="material-icons">add</span>
-                            Create Announcement
+                    <div class="announcements-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem;">
+                        <h2 style="margin: 0; font-size: 2rem; font-weight: 700; color: #1b5e20;">Announcements</h2>
+                        <button class="btn primary" style="font-size: 1.1rem; padding: 1rem 2.2rem; box-shadow: 0 2px 12px #b2dfdb; display: flex; align-items: center; gap: 0.7rem;" onclick="showCreateAnnouncementModal()">
+                            <span class="material-icons" style="font-size: 1.5rem; color: #1b5e20;">add</span>
+                            <span style="font-weight: 600; letter-spacing: 0.5px; color: #1b5e20;">Create Announcement</span>
                         </button>
                     </div>
-                    <div id="announcementsContent">
-                        <div class="announcements-list" id="announcementsList">
-                            <!-- Announcements will be populated here -->
-                        </div>
-                        <!-- Empty state -->
-                        <div class="empty-state" id="emptyState" style="display: none;">
-                            <span class="material-icons">campaign</span>
-                            <p>No announcements yet</p>
-                            <p class="subtitle">Click "Create Announcement" to post your first announcement</p>
-                        </div>
+                <div id="announcementsContent">
+                    <div class="announcements-list" id="announcementsList">
+                        <!-- Announcements will be populated here -->
                     </div>
+                    <!-- Empty state -->
+                    <div class="empty-state" id="emptyState" style="display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 300px;">
+                        <div style="background: #e8f5e9; border-radius: 50%; width: 90px; height: 90px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.2rem; box-shadow: 0 2px 8px #b2dfdb;">
+                            <span class="material-icons" style="font-size: 48px; color: #388e3c;">announcement</span>
+                        </div>
+                        <h3 style="color: #1b5e20; font-weight: 600; margin-bottom: 0.5rem;">No Announcements Yet</h3>
+                        <p class="subtitle" style="color: #388e3c; font-size: 1.1rem;">Click <b>"Create Announcement"</b> to post your first announcement and keep your students updated!</p>
+                    </div>
+                </div>
                 </div>
             </div>
         </main>
@@ -149,20 +325,40 @@
         }
 
         async function loadAnnouncements() {
-            const token = localStorage.getItem('token') || getCookie('token');
             try {
-                const response = await fetch('/api/teacher/announcements', {
+                const token = localStorage.getItem('token') || getCookie('token');
+                console.log('Token available:', token ? 'Yes' : 'No'); // Debug log
+                
+                const response = await fetch('/api/announcements', {
                     headers: {
                         'Authorization': `Bearer ${token}`
                     }
                 });
                 
-                if (!response.ok) throw new Error('Failed to load announcements');
+                console.log('Response status:', response.status); // Debug log
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Error response:', errorText); // Debug log
+                    throw new Error(`Failed to load announcements: ${response.status} ${errorText}`);
+                }
                 
                 const announcements = await response.json();
+                console.log('Loaded announcements:', announcements); // Debug log
                 displayAnnouncements(announcements);
             } catch (error) {
                 console.error('Error loading announcements:', error);
+                const emptyState = document.getElementById('emptyState');
+                const list = document.getElementById('announcementsList');
+                
+                if (list) list.style.display = 'none';
+                if (emptyState) {
+                    emptyState.style.display = 'flex';
+                    const messageEl = emptyState.querySelector('p');
+                    if (messageEl) {
+                        messageEl.textContent = 'No announcements yet';
+                    }
+                }
                 showError('Failed to load announcements. Please try again later.');
             }
         }
@@ -171,15 +367,17 @@
             const list = document.getElementById('announcementsList');
             const emptyState = document.getElementById('emptyState');
             
+            console.log('Displaying announcements:', { list, emptyState, announcements }); // Debug log
+            
             if (!announcements || announcements.length === 0) {
-                list.style.display = 'none';
-                emptyState.style.display = 'flex';
+                if (list) list.style.display = 'none';
+                if (emptyState) emptyState.style.display = 'flex';
                 return;
             }
 
-            list.style.display = 'block';
-            emptyState.style.display = 'none';
-            list.innerHTML = '';
+            if (list) list.style.display = 'block';
+            if (emptyState) emptyState.style.display = 'none';
+            if (list) list.innerHTML = '';
 
             announcements.forEach(announcement => {
                 const element = createAnnouncementElement(announcement);
@@ -354,5 +552,31 @@
             modal.classList.add('active');
         }
     </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const toggleBtn = document.getElementById('sidebarToggle');
+            
+            // Load saved state
+            const isSidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isSidebarCollapsed) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+                toggleBtn.classList.add('active');
+            }
+
+            // Add click event listener
+            toggleBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+                toggleBtn.classList.toggle('active');
+                localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+            });
+        });
+    </script>
+    <script src="/images/js/dashboard-common.js"></script>
+    <script src="/js/avatar.js"></script>
 </body>
 </html>

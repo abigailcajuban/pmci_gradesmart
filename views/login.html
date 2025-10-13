@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GradeSmart Login</title>
 
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 
   <style>
 * {
@@ -13,7 +13,6 @@
   padding: 0;
   box-sizing: border-box;
 }
-
 body {
   font-family: 'Poppins', sans-serif;
   height: 100vh;
@@ -113,7 +112,7 @@ body {
   margin-bottom: 1.2rem;
 }
 
-input[type="email"], input[type="password"] {
+input[type="email"], input[type="password"], input[type="text"] {
   width: 100%;
   padding: 0.9rem 1rem;
   border: none;
@@ -121,6 +120,41 @@ input[type="email"], input[type="password"] {
   font-size: 1rem;
   background: #fff;
   color: #333;
+}
+
+/* Password toggle button - place inside input area on the right without affecting layout */
+.password-group { position: relative; }
+.password-group input[type="password"], .password-group input[type="text"] {
+  /* add right padding so text doesn't flow under the button */
+  padding-right: 44px;
+}
+.password-toggle-btn {
+  position: absolute;
+  right: 15px;
+  top: 70%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-width: 0;
+}
+.password-toggle-btn svg { display: block; }
+
+/* Fixed-size toggle so swapping icons doesn't change input width */
+.password-toggle-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 6px;
+}
+.password-toggle-btn svg { width: 18px; height: 18px; }
+.password-group input[type="password"], .password-group input[type="text"] {
+  padding-right: 44px; /* make room for the 36px button + spacing */
 }
 
 input:focus {
@@ -144,8 +178,8 @@ input:focus {
   text-decoration: underline;
 }
 
-/* Button */
-button {
+/* Submit button only - do not apply to small inline buttons like the password toggle */
+#loginForm button[type="submit"] {
   width: 100%;
   padding: 0.9rem;
   border: none;
@@ -158,28 +192,17 @@ button {
   transition: 0.3s ease;
 }
 
-button:hover {
+#loginForm button[type="submit"]:hover {
   background: #ffd84d;
   transform: translateY(-2px);
 }
 
-/* Register link */
-.register-link {
-  text-align: center;
-  font-size: 0.9rem;
-  margin-top: 1.2rem;
-  color: #d0d0d0;
+/* Ensure the password toggle button doesn't get the hover or transform intended for the submit */
+.password-toggle-btn:hover {
+  background: transparent;
+  transform: translateY(-50%);
 }
 
-.register-link a {
-  color: #f5c542;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.register-link a:hover {
-  text-decoration: underline;
-}
 </style>
 
 </head>
@@ -215,22 +238,29 @@ button:hover {
             <input type="email" id="email" name="email" required>
           </div>
 
-          <div class="form-group">
+          <div class="form-group password-group">
             <label for="password">Password</label>
             <input type="password" id="password" name="password" required>
-          </div>
-
-          <div class="forgot-password">
-            <a href="/forgot-password.html">Forgot Password?</a>
+            <button type="button" id="togglePassword" class="password-toggle-btn" aria-label="Show password" title="Show password">
+              <!-- Eye (hidden) icon -->
+              <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#103b24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <!-- Eye-off (visible) icon, hidden by default -->
+              <svg id="eyeOffIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#103b24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.86 21.86 0 0 1 5.06-6.94"></path>
+                <path d="M1 1l22 22"></path>
+                <path d="M9.88 9.88A3 3 0 0 0 14.12 14.12"></path>
+              </svg>
+            </button>
           </div>
 
           <div class="error" id="errorMsg"></div>
 
           <button type="submit">Login</button>
 
-          <div class="register-link">
-            Don’t have an account? <a href="/register.html">Sign up here</a>
-          </div>
+          
         </form>
       </div>
     </div>
@@ -316,6 +346,32 @@ button:hover {
         document.getElementById('errorMsg').textContent = '';
       });
     });
+
+    // Password show/hide toggle
+    (function() {
+      const passwordInput = document.getElementById('password');
+      const toggleBtn = document.getElementById('togglePassword');
+      const eye = document.getElementById('eyeIcon');
+      const eyeOff = document.getElementById('eyeOffIcon');
+
+      if (!passwordInput || !toggleBtn) return;
+
+      toggleBtn.addEventListener('click', function() {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+        // Update aria and title
+        this.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+        this.setAttribute('title', isPassword ? 'Hide password' : 'Show password');
+        // Swap icons
+        if (isPassword) {
+          eye.style.display = 'none';
+          eyeOff.style.display = 'block';
+        } else {
+          eye.style.display = 'block';
+          eyeOff.style.display = 'none';
+        }
+      });
+    })();
   </script>
 </body>
 </html>

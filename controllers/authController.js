@@ -136,29 +136,28 @@ exports.login = async (req, res) => {
     // Compare password
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      console.log('Password mismatch for user:', username);
+      console.log('Password mismatch for user:', email);
       return res.status(401).json({ error: 'Invalid credentials' });
     }
     console.log('Password match successful');
 
-    // Generate token
-    const payload = { 
-      id: user.id, 
+    // Generate token and payload
+    const payload = {
+      id: user.id,
       role: user.role,
       email: user.email,
-      name: user.name || user.username,
-      lastName: user.lastName || '' // Add lastName to the payload
+      name: user.name || user.username
     };
     console.log('Token payload:', payload);
     
-    const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1d' });
+    const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '24h' });
     const dashboardUrl = `/dashboard/${user.role}`;
     
     console.log('Login successful, redirecting to:', dashboardUrl);
     
     // Set both cookie and send token in response
     res.cookie('token', token, {
-      httpOnly: false, // Changed to false so JavaScript can access it
+      httpOnly: false, // Set to false so JavaScript can access it
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
       maxAge: 24 * 60 * 60 * 1000 // 24 hours

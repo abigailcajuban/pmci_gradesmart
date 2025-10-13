@@ -1,0 +1,66 @@
+/* Toggle button styles */
+.toggle-btn {
+    position: fixed;
+    left: 280px;
+    top: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    width: 35px;
+    height: 35px;
+    cursor: pointer;
+    z-index: 1001;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.toggle-btn:hover {
+    background: #f8f8f8;
+}
+
+.sidebar.collapsed ~ .toggle-btn {
+    left: 0;
+}
+
+.hamburger-icon {
+    position: relative;
+    width: 18px;
+    height: 2px;
+    background-color: #016815;
+    transition: all 0.3s ease;
+}
+
+.hamburger-icon::before,
+.hamburger-icon::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 2px;
+    background-color: #016815;
+    transition: all 0.3s ease;
+}
+
+.hamburger-icon::before {
+    top: -6px;
+}
+
+.hamburger-icon::after {
+    top: 6px;
+}
+
+.sidebar.collapsed ~ .toggle-btn .hamburger-icon {
+    background-color: transparent;
+}
+
+.sidebar.collapsed ~ .toggle-btn .hamburger-icon::before {
+    transform: rotate(45deg);
+    top: 0;
+}
+
+.sidebar.collapsed ~ .toggle-btn .hamburger-icon::after {
+    transform: rotate(-45deg);
+    top: 0;
+}

@@ -2,70 +2,117 @@
 <html>
 <head>
     <title>Create Announcements - GradeSmart</title>
-    <link rel="stylesheet" href="/static/css/dashboard.css">
-    <link rel="stylesheet" href="/static/css/dashboard-content.css">
-    <link rel="stylesheet" href="/static/css/admin-dashboard.css">
-    <link rel="stylesheet" href="/static/css/admin-announcements.css">
-    <link rel="stylesheet" href="/static/css/admin-nav.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="/css/admin-dashboard.css">
+    <link rel="stylesheet" href="/css/admin-main-dashboard.css">
+    <link rel="stylesheet" href="/css/admin-announcements.css">
+    <link rel="stylesheet" href="/css/admin-nav-modern.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="/static/js/dashboard-common.js" defer></script>
-    <script src="/static/js/admin-dashboard.js" defer></script>
     <style>
-        .header {
-            background-color: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
-        }
-        .announcement-form, .recent-announcements {
-            background-color: white;
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
-        }
+        /* Avatar and dropdown container */
+        .user-profile { position: relative; margin-left: auto; }
+        .avatar-circle { width: 40px; height: 40px; background-color: #016815; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; font-weight: bold; margin: 0 8px 0 0; flex-shrink: 0; border: 2px solid #ffffff; }
+        .avatar-wrapper { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; position: relative; user-select: none; padding: 6px; border-radius: 50px; transition: background-color 0.2s; }
+        .avatar-wrapper:hover { background-color: rgba(1, 104, 21, 0.1); }
+        .avatar-wrapper .username { font-weight: 600; color: #222; margin-right: 4px; }
+        .avatar-wrapper .chevron { color: #016815; font-size: 14px; transition: transform 0.2s; }
+        .avatar-wrapper[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+        .dropdown-menu { display: none; position: absolute; right: 0; top: calc(100% + 8px); background: #fff; min-width: 220px; max-width: calc(100vw - 32px); white-space: normal; word-wrap: break-word; border-radius: 12px; box-shadow: 0 8px 24px rgba(1,104,21,0.15); padding: 8px 0; z-index: 2200; border: 1px solid #e0f2e9; font-size: 0.95rem; }
+        .dropdown-menu .dropdown-item { display: flex; align-items: center; padding: 10px 16px; color: #222; text-decoration: none; transition: all 0.2s ease; margin: 0 4px; border-radius: 8px; }
+        .dropdown-menu .dropdown-item:hover { background-color: #e0f2e9; color: #016815; }
+        .dropdown-menu .dropdown-item:hover .dropdown-icon { transform: scale(1.1); }
+        .dropdown-icon { margin-right: 12px; color: #016815; width: 16px; transition: transform 0.2s; }
+        .dropdown-menu .dropdown-item:not(:last-child) { margin-bottom: 2px; }
     </style>
 </head>
 <body>
     <div class="dashboard-container">
-        <div class="sidebar">
-            <div class="logo">
-                <img src="/static/images/logo.jpg" alt="PMCI Logo">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+           <div class="logo">
+                <img src="/images/logo.jpg" alt="GradeSmart Logo">
+                <div class="school-name">
+                    <span>Philippine Malabon</span>
+                    <span>Cultural Institute</span>
+                        <div class="school-contact">
+                            <div>9 Azucena St., Longos, Malabon City, Metro Manila, Philippines</div>
+                            <div>Tel.: (02)8441-1619 • (639)77-3466393</div>
+                            <div>Email: philmalcultural58@gmail.com</div>
+                        </div>
+                </div>
             </div>
             <nav class="nav-menu">
                 <a href="/admin" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
                     <span>Dashboard</span>
                 </a>
                 <a href="/admin/users" class="nav-item">
+                    <i class="fas fa-users"></i>
                     <span>Manage Users</span>
                 </a>
+                <a href="/admin/enrollment" class="nav-item">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Student Enrollment</span>
+                </a>
                 <a href="/admin/grades" class="nav-item">
+                    <i class="fas fa-chart-bar"></i>
                     <span>Grade Monitoring</span>
                 </a>
                 <a href="/admin/academic" class="nav-item">
+                    <i class="fas fa-book"></i>
                     <span>Academic Management</span>
                 </a>
                 <a href="/admin/requests" class="nav-item">
+                    <i class="fas fa-tasks"></i>
                     <span>Request Management</span>
                 </a>
                 <a href="/admin/announcements" class="nav-item active">
+                    <i class="fas fa-bullhorn"></i>
                     <span>Create Announcements</span>
                 </a>
             </nav>
-        </div>
+        </aside>
+
+        <!-- Toggle Button -->
+        <button id="sidebarToggle" class="nav-toggle">
+            <span class="hamburger"></span>
+        </button>
 
         <!-- Main Content -->
         <div class="main-content">
             <header class="dashboard-header">
                 <div class="header-title">
-                    <h1>Create Announcements</h1>
+                    <h1></h1>
                 </div>
-                <div class="user-profile">
-                    <span id="username"></span>
-                    <div class="avatar-circle" id="avatar"></div>
-                    <button class="logout-btn">Logout</button>
+                <div class="header-actions">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search announcements...">
+                    </div>
+                    <div class="notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    <div class="user-profile dropdown" id="userDropdown">
+                        <div class="avatar-wrapper" tabindex="0" id="avatarBtn" aria-haspopup="true" aria-expanded="false">
+                            <div class="avatar-circle" id="avatar"></div>
+                            <span class="username" id="username"></span>
+                            <i class="chevron">▾</i>
+                        </div>
+                        <div class="dropdown-menu" id="dropdownMenu" aria-label="User menu">
+                            <div class="dropdown-item">
+                                <i class="fas fa-user-shield dropdown-icon"></i> Administrator
+                            </div>
+                            <a href="https://www.facebook.com/PMCI1958" class="dropdown-item" target="_blank">
+                                <i class="fab fa-facebook dropdown-icon"></i> Visit Official Facebook Page
+                            </a>
+                            <button class="dropdown-item logout-link" id="logoutTrigger" style="border:none;background:none;">
+                                <i class="fas fa-sign-out-alt dropdown-icon"></i> Logout
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </header>
 
@@ -134,7 +181,54 @@
         </div>
     </div>
 
+    <!-- Logout Confirmation Modal -->
+    <div class="modal-overlay" id="logoutModal">
+        <div class="modal-content">
+            <h2>Confirm Logout</h2>
+            <p>Are you sure you want to log out?</p>
+            <div class="modal-buttons">
+                <button class="confirm-logout">Yes, Log out</button>
+                <button class="cancel-logout">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .avatar-wrapper{display:flex;align-items:center;gap:8px;cursor:pointer}
+    .avatar-circle{width:40px;height:40px;border-radius:50%;background:#016815;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;border:2px solid #ffffff;font-size:18px;margin:0 8px 0 0;flex-shrink:0}
+        .username{font-weight:600}
+        .dropdown-menu{position:absolute;right:20px;top:64px;background:#fff;border:1px solid #e3e3e3;padding:8px 0;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.08);display:none;min-width:220px;z-index:1200}
+        .dropdown-item{padding:8px 16px;font-size:14px;color:#222;display:flex;align-items:center;gap:10px}
+        .dropdown-icon{width:18px;text-align:center}
+    </style>
+
     <script src="/static/js/dashboard-common.js"></script>
     <script src="/static/js/admin-announcements.js"></script>
+    <script src="/js/avatar.js"></script>
+    <script src="/js/logout.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const toggleBtn = document.getElementById('sidebarToggle');
+            
+            // Load saved state
+            const isSidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isSidebarCollapsed) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+                toggleBtn.classList.add('active');
+            }
+
+            // Add click event listener
+            toggleBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+                toggleBtn.classList.toggle('active');
+                localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+            });
+        });
+    </script>
 </body>
 </html>

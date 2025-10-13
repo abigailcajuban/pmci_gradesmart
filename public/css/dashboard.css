@@ -63,7 +63,9 @@ body {
 
 .logo img {
     width: 120px;
-    border-radius: 8px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
     box-shadow: 0 3px 8px rgba(0,0,0,0.25);
 }
 
@@ -445,5 +447,4 @@ body {
     margin: 0 10px;
     text-transform: uppercase;
     box-shadow: 0 2px 4px var(--shadow-color);
-}
 }

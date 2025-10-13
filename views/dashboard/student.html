@@ -4,6 +4,8 @@
     <title>Student Dashboard - GradeSmart</title>
     <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="/css/admin-nav-modern.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="UTF-8">
@@ -11,30 +13,75 @@
 <body>
     <div class="dashboard-container">
         <!-- Sidebar -->
-        <aside class="sidebar">
+        <aside class="sidebar" id="sidebar">
             <div class="logo">
                 <img src="/images/logo.jpg" alt="GradeSmart Logo">
+                <div class="school-name">
+                    <span>Philippine Malabon</span>
+                    <span>Cultural Institute</span>
+                    <div class="school-contact">
+                        <div>9 Azucena St., Longos, Malabon City, Metro Manila, Philippines</div>
+                        <div>Tel.: (02)8441-1619 • (639)77-3466393</div>
+                        <div>Email: philmalcultural58@gmail.com</div>
+                    </div>
+                </div>
             </div>
             <nav class="nav-menu">
-                <a href="/dashboard/student" class="nav-item active"><span>Dashboard</span></a>
-                <a href="/dashboard/student/profile" class="nav-item"><span>My Profile</span></a>
-                <a href="/dashboard/student/enrollment" class="nav-item"><span>Enrollment</span></a>
-                <a href="/dashboard/student/grades" class="nav-item"><span>Grades</span></a>
-                <a href="/dashboard/student/announcements" class="nav-item"><span>Announcements</span></a>
+                <a href="/dashboard/student" class="nav-item active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/dashboard/student/profile" class="nav-item">
+                    <i class="fas fa-user"></i>
+                    <span>My Profile</span>
+                </a>
+                <a href="/dashboard/student/enrollment" class="nav-item">
+                    <i class="fas fa-school"></i>
+                    <span>Enrollment</span>
+                </a>
+                <a href="/dashboard/student/grades" class="nav-item">
+                    <i class="fas fa-star"></i>
+                    <span>Grades</span>
+                </a>
+                <a href="/dashboard/student/announcements" class="nav-item">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Announcements</span>
+                </a>
             </nav>
         </aside>
+
+        <!-- Toggle Button -->
+        <button id="sidebarToggle" class="nav-toggle">
+            <span class="hamburger"></span>
+        </button>
 
         <!-- Main Content -->
         <div class="main-content">
             <!-- Header -->
             <header class="dashboard-header">
                 <div class="header-title">
-                    <h1>Student Dashboard</h1>
+                    <h1></h1>
                 </div>
-                <div class="user-profile">
-                    <span id="username"></span>
-                    <div class="avatar-circle" id="avatar"></div>
-                    <button class="logout-btn">Logout</button>
+                <div class="user-profile dropdown" id="userDropdown">
+                    <div class="avatar-wrapper" tabindex="0" id="avatarBtn" aria-haspopup="true" aria-expanded="false">
+                        <div class="avatar-circle" id="avatar"></div>
+                        <span class="username" id="username"></span>
+                        <i class="chevron">▾</i>
+                    </div>
+                    <div class="dropdown-menu" id="dropdownMenu" aria-label="User menu">
+                        <a href="/dashboard/student/profile" class="dropdown-item">
+                            <i class="fas fa-user-circle dropdown-icon"></i> Profile
+                        </a>
+                        <div class="dropdown-item">
+                            <i class="fas fa-id-badge dropdown-icon"></i> Student
+                        </div>
+                        <a href="https://www.facebook.com/PMCI1958" class="dropdown-item" target="_blank">
+                            <i class="fab fa-facebook dropdown-icon"></i> Visit Official Facebook Page
+                        </a>
+                        <button class="dropdown-item logout-link" id="logoutTrigger" style="border:none;background:none;">
+                            <i class="fas fa-sign-out-alt dropdown-icon"></i> Logout
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Logout Confirmation Modal -->
@@ -50,6 +97,13 @@
                 </div>
 
                 <style>
+                    /* Avatar and dropdown container */
+                    .user-profile {
+                        position: relative;
+                        margin-left: auto;
+                    }
+
+                    /* Avatar circle */
                     .avatar-circle {
                         width: 40px;
                         height: 40px;
@@ -61,7 +115,98 @@
                         color: white;
                         font-size: 18px;
                         font-weight: bold;
-                        margin: 0 10px;
+                        margin: 0 8px 0 0;
+                        flex-shrink: 0;
+                        border: 2px solid #ffffff;
+                    }
+
+                    /* Avatar wrapper / clickable */
+                    .avatar-wrapper {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                        cursor: pointer;
+                        position: relative;
+                        user-select: none;
+                        padding: 6px;
+                        border-radius: 50px;
+                        transition: background-color 0.2s;
+                    }
+
+                    .avatar-wrapper:hover {
+                        background-color: rgba(1, 104, 21, 0.1);
+                    }
+
+                    /* Username / last name beside avatar */
+                    .avatar-wrapper .username {
+                        font-weight: 600;
+                        color: #222;
+                        margin-right: 4px;
+                    }
+
+                    .avatar-wrapper .chevron {
+                        color: #016815;
+                        font-size: 14px;
+                        transition: transform 0.2s;
+                    }
+
+                    .avatar-wrapper[aria-expanded="true"] .chevron {
+                        transform: rotate(180deg);
+                    }
+
+                    /* Dropdown menu hidden by default and positioned */
+                    .dropdown-menu {
+                        display: none;
+                        position: absolute;
+                        right: 0;
+                        top: calc(100% + 8px);
+                        background: #fff;
+                        min-width: 220px;
+                        max-width: calc(100vw - 32px);
+                        white-space: normal;
+                        word-wrap: break-word;
+                        border-radius: 12px;
+                        box-shadow: 0 8px 24px rgba(1,104,21,0.15);
+                        padding: 8px 0;
+                        z-index: 2200;
+                        border: 1px solid #e0f2e9;
+                        font-size: 0.95rem;
+                    }
+
+                    .dropdown-menu .dropdown-item {
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                        padding: 12px 20px;
+                        color: #016815;
+                        text-decoration: none;
+                        border-radius: 8px;
+                        transition: background 0.18s, color 0.18s;
+                        font-weight: 500;
+                        cursor: pointer;
+                    }
+
+                    .dropdown-menu .dropdown-item:hover,
+                    .dropdown-menu .dropdown-item:focus {
+                        background: #e6f7ee;
+                        color: #00a82d;
+                    }
+
+                    .dropdown-menu .dropdown-icon {
+                        font-size: 1.1em;
+                        color: #00a82d;
+                        min-width: 22px;
+                        text-align: center;
+                        transition: color 0.18s;
+                    }
+
+                    .dropdown-menu .dropdown-item:hover .dropdown-icon {
+                        color: #016815;
+                    }
+
+                    /* Show dropdown when inline style or when a helper class is applied */
+                    .dropdown-menu.show {
+                        display: block !important;
                     }
                 </style>
             </header>
@@ -115,6 +260,113 @@
     <script src="/images/js/dashboard-common.js"></script>
     <script src="/js/logout.js"></script>
     <script src="/images/js/student-dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const toggleBtn = document.getElementById('sidebarToggle');
+            
+            // Load saved state
+            const isSidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isSidebarCollapsed) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+                toggleBtn.classList.add('active');
+            }
+
+            // Add click event listener
+            toggleBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+                toggleBtn.classList.toggle('active');
+                localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+            });
+        });
+    </script>
+    <script>
+        // Dropdown toggle and logout integration for student header
+        document.addEventListener('DOMContentLoaded', () => {
+            const avatarBtn = document.getElementById('avatarBtn');
+            const dropdownMenu = document.getElementById('dropdownMenu');
+            const logoutTrigger = document.getElementById('logoutTrigger');
+            const logoutModal = document.getElementById('logoutModal');
+
+            function closeDropdown() {
+                if (!dropdownMenu) return;
+                dropdownMenu.classList.remove('show');
+                dropdownMenu.style.top = '';
+                dropdownMenu.style.left = '';
+                dropdownMenu.style.right = '';
+                dropdownMenu.style.position = '';
+                dropdownMenu.style.zIndex = '';
+                dropdownMenu.style.display = '';
+                dropdownMenu.style.visibility = '';
+                if (avatarBtn) avatarBtn.setAttribute('aria-expanded', 'false');
+            }
+
+            function openDropdown() {
+                if (!dropdownMenu || !avatarBtn) return;
+                // Temporarily show menu to measure size
+                dropdownMenu.style.display = 'block';
+                dropdownMenu.style.visibility = 'hidden';
+                dropdownMenu.style.position = 'fixed';
+
+                const rect = avatarBtn.getBoundingClientRect();
+                const menuRect = dropdownMenu.getBoundingClientRect();
+
+                const spacing = 8;
+                let top = rect.bottom + spacing;
+                let left = rect.right - menuRect.width;
+
+                // Clamp left so menu stays in viewport
+                const minLeft = 8;
+                const maxLeft = Math.max(8, window.innerWidth - menuRect.width - 8);
+                left = Math.min(Math.max(left, minLeft), maxLeft);
+
+                // If menu would overflow bottom, show above avatar
+                if (top + menuRect.height > window.innerHeight - 8) {
+                    top = rect.top - menuRect.height - spacing;
+                    if (top < 8) top = 8;
+                }
+
+                dropdownMenu.style.top = `${Math.round(top)}px`;
+                dropdownMenu.style.left = `${Math.round(left)}px`;
+                dropdownMenu.style.right = '';
+                dropdownMenu.style.zIndex = '2200';
+                dropdownMenu.style.visibility = 'visible';
+                dropdownMenu.classList.add('show');
+                if (avatarBtn) avatarBtn.setAttribute('aria-expanded', 'true');
+            }
+
+            if (avatarBtn) {
+                avatarBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (dropdownMenu && dropdownMenu.classList.contains('show')) {
+                        closeDropdown();
+                    } else {
+                        openDropdown();
+                    }
+                });
+            }
+
+            document.addEventListener('click', (e) => {
+                if (!avatarBtn || !dropdownMenu) return;
+                if (!avatarBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                    closeDropdown();
+                }
+            });
+
+
+
+            if (logoutTrigger) {
+                logoutTrigger.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (logoutModal) logoutModal.style.display = 'flex';
+                    closeDropdown();
+                });
+            }
+        });
+    </script>
 </body>
 </html>
-

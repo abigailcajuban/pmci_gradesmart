@@ -2,6 +2,14 @@ const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
 const Student = sequelize.define('Student', {
+  userId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: 'Users',
+      key: 'id'
+    }
+  },
   id: {
     type: DataTypes.INTEGER,
     autoIncrement: true,
@@ -71,12 +79,15 @@ const Student = sequelize.define('Student', {
     validate: {
       isValidGradeLevel(value) {
         const validGrades = {
-          'Preschool': ['Nursery', 'Kindergarten', 'Preparatory'],
+          'Preschool': ['Nursery', 'Kinder 1', 'Kinder 2', 'Preparatory'],
           'Elementary': ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6'],
           'Junior High School': ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'],
           'Senior High School': ['Grade 11', 'Grade 12']
         };
-        const level = this.getDataValue('educationLevel');
+        // The model attribute for education level is 'education_level'
+        const level = this.getDataValue('education_level');
+        // If level is not set, skip this validation (other validators will catch required fields)
+        if (!level) return;
         if (!validGrades[level] || !validGrades[level].includes(value)) {
           throw new Error('Invalid grade level for the selected education level');
         }
@@ -117,15 +128,15 @@ const Student = sequelize.define('Student', {
   },
   guardian_name: {
     type: DataTypes.STRING,
-    allowNull: false
+    allowNull: true
   },
   guardian_relationship: {
     type: DataTypes.STRING,
-    allowNull: false
+    allowNull: true
   },
   guardian_contact: {
     type: DataTypes.STRING,
-    allowNull: false
+    allowNull: true
   },
   enrollment_status: {
     type: DataTypes.ENUM('Enrolled', 'Not Enrolled', 'Transferred', 'Graduated'),

@@ -2,6 +2,14 @@ const express = require('express');
 const router = express.Router();
 const path = require('path');
 const bcrypt = require('bcryptjs');
+const sequelize = require('../config/database');
+
+function generateRandomString(len = 10) {
+    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let out = '';
+    for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+}
 const { authenticate, authorize } = require('../middlewares/auth');
 const Admin = require('../models/Admin');
 const User = require('../models/User');
@@ -9,6 +17,12 @@ const Teacher = require('../models/Teacher');
 const Student = require('../models/Student');
 const Request = require('../models/Request');
 const Announcement = require('../models/Announcement');
+
+// Import user routes
+const userRoutes = require('./api/users');
+
+// Use user routes for the /api/users endpoint
+router.use('/api/users', userRoutes);
 
 // Student Management Routes
 router.get('/students', authenticate, authorize(['admin']), (req, res) => {
@@ -19,6 +33,128 @@ const multer = require('multer');
 // Admin dashboard pages
 router.get('/', authenticate, authorize(['admin']), (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'views', 'dashboard', 'admin.html'));
+});
+
+// Enrollment page
+router.get('/enrollment', authenticate, authorize(['admin']), (req, res) => {
+    const filePath = path.join(__dirname, '..', 'views', 'dashboard', 'admin', 'enrollment.html');
+    console.log('Attempting to serve file:', filePath); // Add logging
+    res.sendFile(filePath);
+});
+
+// Handle enrollment form submission
+router.post('/enrollment', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+        console.log('Enrollment form submitted by user:', req.user && req.user.id);
+        // Log a sanitized view of the incoming form for debugging (avoid logging any sensitive fields)
+        const allowed = [
+            'studentNumber','firstName','middleName','lastName','suffix','chineseName','gender',
+            'dateOfBirth','placeOfBirth','email','educationLevel','gradeLevel','section','academicYear','remarks'
+        ];
+        const sanitized = {};
+        for (const k of allowed) if (req.body[k] !== undefined) sanitized[k] = req.body[k];
+        console.log('Enrollment payload (sanitized):', sanitized);
+        // Validate student number format (e.g., 2025-0077)
+        const studentNumberPattern = /^\d{4}-\d{4}$/;
+        if (!req.body.studentNumber || !studentNumberPattern.test(req.body.studentNumber)) {
+            return res.status(400).json({ error: 'Invalid student number format. Please use e.g. 2025-0077.' });
+        }
+        // Map incoming form fields to Student model attributes
+        const payload = {
+            student_number: req.body.studentNumber,
+            first_name: req.body.firstName,
+            middle_name: req.body.middleName || null,
+            last_name: req.body.lastName,
+            suffix: req.body.suffix || null,
+            chinese_name: req.body.chineseName || null,
+            gender: req.body.gender,
+            date_of_birth: req.body.dateOfBirth,
+            place_of_birth: req.body.placeOfBirth,
+            // address and direct contact fields intentionally omitted per request
+            address: '',
+            contact_number: null,
+            email: req.body.email || null,
+            education_level: req.body.educationLevel,
+            grade_level: req.body.gradeLevel,
+            section: req.body.section,
+            academic_year: req.body.academicYear,
+            // guardian/family name/contact fields omitted per request
+            remarks: req.body.remarks || null,
+            enrollment_status: 'Enrolled'
+        };
+
+        // Use a transaction so Student and User creation are atomic
+        const t = await sequelize.transaction();
+        try {
+            let createdUser = null;
+            let plainPassword = null;
+
+            // If email provided, try to find an existing user with that email first.
+            // If none exists, create the User first so Student can reference userId.
+            if (req.body.email) {
+                const existing = await User.findOne({ where: { email: req.body.email }, transaction: t });
+                if (existing) {
+                    console.log('Found existing user for email; linking student to existing user id=', existing.id);
+                    createdUser = existing;
+                } else {
+                    const sanitize = (s) => (s || '').toString().toLowerCase().replace(/[^a-z0-9_]/g, '');
+                    const base = (sanitize(req.body.firstName) + '.' + sanitize(req.body.lastName)).replace(/\.+/g, '.');
+                    let usernameCandidate = base || (`user${Date.now()}`);
+
+                    // ensure uniqueness within transaction
+                    let suffix = 0;
+                    while (await User.findOne({ where: { username: usernameCandidate }, transaction: t })) {
+                        suffix += 1;
+                        usernameCandidate = `${base}${suffix}`;
+                    }
+
+                    plainPassword = generateRandomString(10);
+                    const hashed = await bcrypt.hash(plainPassword, 10);
+                    const fullName = [req.body.firstName, req.body.middleName, req.body.lastName].filter(Boolean).join(' ');
+
+                    createdUser = await User.create({
+                        username: usernameCandidate,
+                        name: fullName || usernameCandidate,
+                        email: req.body.email,
+                        password: hashed,
+                        role: 'student'
+                    }, { transaction: t });
+                }
+            }
+
+            // Ensure payload.userId is set (null if no user created)
+            payload.userId = createdUser ? createdUser.id : null;
+
+            const newStudent = await Student.create(payload, { transaction: t });
+            console.log('Created new student:', newStudent.id);
+
+            await t.commit();
+
+            // If the client expects HTML (form submit), redirect back to students page
+            if (req.headers.accept && req.headers.accept.includes('text/html')) {
+                return res.redirect('/admin/students');
+            }
+
+            // Otherwise respond with JSON; include credentials only for API callers (admin)
+            const resp = { message: 'Student enrolled successfully', student: newStudent };
+            if (createdUser) {
+                resp.user = { id: createdUser.id, username: createdUser.username, email: createdUser.email };
+                resp.generatedPassword = plainPassword;
+            }
+            return res.status(201).json(resp);
+        } catch (innerErr) {
+            await t.rollback();
+            throw innerErr;
+        }
+    } catch (err) {
+        console.error('Error enrolling student:', err && err.stack ? err.stack : err);
+        // If validation error from Sequelize, surface messages
+        if (err.name === 'SequelizeValidationError') {
+            const messages = err.errors.map(e => e.message);
+            return res.status(400).json({ error: 'Validation failed', details: messages });
+        }
+        res.status(500).json({ error: 'Failed to enroll student', details: err.message });
+    }
 });
 
 router.get('/users', authenticate, authorize(['admin']), (req, res) => {
@@ -52,6 +188,35 @@ const storage = multer.diskStorage({
 });
 
 const upload = multer({ storage: storage });
+
+// PDF import for enrollment - parse PDF and return extracted form-like data
+const fs = require('fs');
+const { parsePdfBuffer } = require('../utils/pdfImporter');
+const { parseMasterlistBuffer } = require('../utils/pdfMasterlistParser');
+
+router.post('/enrollment/import', authenticate, authorize(['admin']), upload.single('pdfFile'), async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ error: 'No file uploaded' });
+        }
+
+        const dataBuffer = fs.readFileSync(req.file.path);
+        // Try masterlist parsing first (returns array of students)
+        let parsed = await parseMasterlistBuffer(dataBuffer);
+        if (parsed && parsed.length) {
+            try { fs.unlinkSync(req.file.path); } catch (e) { /* ignore */ }
+            return res.json({ type: 'masterlist', students: parsed });
+        }
+
+        // Fallback to generic parser for single-record PDFs
+        const single = await parsePdfBuffer(dataBuffer);
+        try { fs.unlinkSync(req.file.path); } catch (e) { /* ignore */ }
+        res.json({ type: 'single', parsed: single });
+    } catch (err) {
+        console.error('Error parsing PDF:', err);
+        res.status(500).json({ error: 'Failed to parse PDF', details: err.message });
+    }
+});
 
 // Announcements routes
 router.post('/api/announcements', authenticate, authorize(['admin']), async (req, res) => {
@@ -178,14 +343,36 @@ router.get('/api/dashboard-stats', authenticate, authorize(['admin']), async (re
 // User Management
 router.get('/api/users', authenticate, authorize(['admin']), async (req, res) => {
     try {
+        console.log('Fetching users for admin...'); // Debug log
+        
+        // First, try to get users without associations to check if basic query works
         const users = await User.findAll({
-            attributes: { exclude: ['password'] },
-            include: [
-                { model: Student, required: false },
-                { model: Teacher, required: false }
-            ]
+            attributes: [
+                'id',
+                'username',
+                'name',
+                'email',
+                'role',
+                'createdAt',
+                'updatedAt'
+            ],
+            order: [['createdAt', 'DESC']]
         });
-        res.json(users);
+        
+        console.log(`Found ${users.length} users`); // Debug log
+        
+        // Transform the data before sending
+        const transformedUsers = users.map(user => {
+            const plainUser = user.get({ plain: true });
+            return {
+                ...plainUser,
+                status: 'active', // Default status
+                lastLogin: plainUser.updatedAt // Using updatedAt as lastLogin
+            };
+        });
+        
+        console.log('Sending transformed users data'); // Debug log
+        res.json(transformedUsers);
     } catch (err) {
         console.error('Error fetching users:', err);
         res.status(500).json({ error: 'Failed to fetch users' });
@@ -195,24 +382,42 @@ router.get('/api/users', authenticate, authorize(['admin']), async (req, res) =>
 router.post('/api/users', authenticate, authorize(['admin']), async (req, res) => {
     try {
         const { name, email, password, role } = req.body;
+        // Generate username from email (before @) or from name, ensure valid and unique
+        function makeUsername(base) {
+            return base.toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/__+/g, '_').replace(/^_|_$/g, '').substring(0,30) || 'user';
+        }
+        let baseUsername = makeUsername(email.split('@')[0]);
+        let candidate = baseUsername;
+        let counter = 0;
+        while (await User.findOne({ where: { username: candidate } })) {
+            counter += 1;
+            candidate = `${baseUsername}_${counter}`.substring(0,30);
+        }
+        const username = candidate;
+
         const hashedPassword = await bcrypt.hash(password, 10);
-        
         const user = await User.create({
+            username,
             name,
             email,
             password: hashedPassword,
             role
         });
-
         res.status(201).json({
             id: user.id,
             name: user.name,
             email: user.email,
-            role: user.role
+            role: user.role,
+            username: user.username
         });
     } catch (err) {
-        console.error('Error creating user:', err);
-        res.status(500).json({ error: 'Failed to create user' });
+        console.error('Error creating user:', {
+            message: err.message,
+            name: err.name,
+            stack: err.stack,
+            requestBody: req.body
+        });
+        res.status(500).json({ error: 'Failed to create user', details: err.message });
     }
 });
 
@@ -324,14 +529,14 @@ router.get('/api/announcements', authenticate, authorize(['admin']), async (req,
 
 router.post('/api/announcements', authenticate, authorize(['admin']), async (req, res) => {
     try {
-            const { title, content, category, target } = req.body;
-            const announcement = await Announcement.create({
-                title,
-                content,
-                category,
-                target,
-                authorId: req.user.id
-            });
+        const { title, content, category, target } = req.body;
+        const announcement = await Announcement.create({
+            title,
+            content,
+            category,
+            target,
+            authorId: req.user.id
+        });
         res.status(201).json(announcement);
     } catch (err) {
         console.error('Error creating announcement:', err);

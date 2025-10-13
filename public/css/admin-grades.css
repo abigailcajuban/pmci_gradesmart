@@ -1,67 +1,171 @@
 /* Admin Grades Monitoring Styles */
 
+/* Stats Container */
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin: 2rem;
+    padding: 0.5rem;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card i {
+    font-size: 2.2rem;
+    color: var(--primary-color);
+    background: rgba(1, 104, 21, 0.1);
+    padding: 1.2rem;
+    border-radius: 12px;
+}
+
+.stat-info h3 {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin: 0 0 0.75rem 0;
+    font-weight: 500;
+}
+
+.stat-info p {
+    font-size: 2rem;
+    color: var(--text-color);
+    margin: 0 0 0.75rem 0;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.stat-change {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    display: block;
+    margin-top: 0.5rem;
+}
+
+/* Charts Section */
+.charts-section {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin: 0 2rem 2.5rem 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding: 0 0.5rem;
+}
+
+.section-header h2 {
+    font-size: 1.25rem;
+    color: var(--text-color);
+    margin: 0;
+}
+
+.chart-select {
+    padding: 0.75rem 1.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: white;
+    color: var(--text-color);
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.chart-select:hover {
+    border-color: var(--primary-color);
+}
+
+.charts-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 2rem;
+    padding: 0.5rem;
+}
+
+.chart-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+}
+
+.chart-card h3 {
+    font-size: 1rem;
+    color: var(--text-color);
+    margin: 0 0 1rem 0;
+}
+
 /* Grade Tables Section */
 .grade-tables {
     background: white;
-    border-radius: 12px;
-    padding: 1.5rem;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-radius: 15px;
+    padding: 2rem;
+    margin: 0 2rem 2.5rem 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-/* Filters */
 .header-filters {
     display: flex;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    padding: 0 0.5rem;
 }
 
 .filter-select {
-    padding: 0.8rem;
+    padding: 0.75rem 1.5rem;
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: 8px;
     background: white;
     color: var(--text-primary);
-    min-width: 150px;
+    min-width: 180px;
     cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.filter-select:hover {
+    border-color: var(--primary-color);
 }
 
 .filter-select:focus {
     outline: none;
     border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(1, 104, 21, 0.1);
 }
 
-/* Export Button */
-.export-btn {
-    padding: 0.8rem 1.5rem;
-    background: var(--primary-color);
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    transition: opacity 0.3s ease;
-}
-
-.export-btn:hover {
-    opacity: 0.9;
-}
-
-.export-btn i {
-    font-size: 1rem;
-}
-
-/* Grade Table */
 .table-container {
     overflow-x: auto;
-    margin-bottom: 1.5rem;
+    margin: 0 0.5rem 1.5rem 0.5rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .grade-table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 1rem;
+    margin-bottom: 0;
 }
 
 .grade-table th,
@@ -75,6 +179,7 @@
     background: #f8f9fa;
     font-weight: 600;
     color: var(--text-primary);
+    white-space: nowrap;
 }
 
 .grade-table td {
@@ -96,6 +201,47 @@
     font-size: 0.85rem;
     font-weight: 500;
     display: inline-block;
+    text-transform: capitalize;
+}
+
+/* Status Colors */
+.grade-status.excellent {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.grade-status.good {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
+.grade-status.average {
+    background: #fff3e0;
+    color: #ef6c00;
+}
+
+.grade-status.needs-improvement {
+    background: #ffebee;
+    color: #c62828;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .stats-container {
+        grid-template-columns: 1fr;
+    }
+
+    .charts-container {
+        grid-template-columns: 1fr;
+    }
+
+    .header-filters {
+        flex-direction: column;
+    }
+
+    .filter-select {
+        width: 100%;
+    }
 }
 
 .status-passing {

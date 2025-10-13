@@ -1,19 +1,26 @@
 // Initialize dashboard
 document.addEventListener('DOMContentLoaded', async function() {
-    const user = checkAuth();
-    if (!user) return;
-    
-    // Display username and set avatar
-    document.getElementById('username').textContent = user.username;
-    
+    const auth = checkAuth();
+    if (!auth) return;
+
+    const user = auth.user;
+    // Prefer showing the user's last name beside the avatar
+    const usernameEl = document.getElementById('username');
+    const avatarEl = document.getElementById('avatar');
+
+    const lastName = user.lastName || (user.name ? user.name.split(' ').pop() : '');
+    if (usernameEl) usernameEl.textContent = lastName || user.username || '';
+
     // Set avatar to show last name initial
-    if (user.lastName) {
-        document.getElementById('avatar').textContent = user.lastName.charAt(0).toUpperCase();
+    if (avatarEl && lastName) {
+        avatarEl.textContent = lastName.charAt(0).toUpperCase();
+    } else if (avatarEl && user.username) {
+        avatarEl.textContent = user.username.charAt(0).toUpperCase();
     }
-    
+
     // Initialize charts
     initializeCharts();
-    
+
     // Load dashboard data
     await loadDashboardData();
 });

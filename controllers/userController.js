@@ -4,10 +4,21 @@ const bcrypt = require('bcryptjs');
 // Get all users
 exports.getAllUsers = async (req, res) => {
   try {
-    const users = await User.findAll({ attributes: { exclude: ['password'] } });
+    const users = await User.findAll({ 
+      attributes: ['id', 'username', 'email', 'role', 'createdAt', 'updatedAt'],
+      order: [['createdAt', 'DESC']]
+    });
+
+    console.log('Found users:', users); // Debug log
+
+    if (!users) {
+      return res.status(404).json({ error: 'No users found' });
+    }
+
     res.json(users);
   } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch users' });
+    console.error('Error fetching users:', err);
+    res.status(500).json({ error: 'Failed to fetch users', details: err.message });
   }
 };
 

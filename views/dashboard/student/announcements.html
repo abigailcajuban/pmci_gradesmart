@@ -4,36 +4,84 @@
     <title>Announcements - GradeSmart</title>
     <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="/css/admin-nav-modern.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
     <div class="dashboard-container">
         <!-- Sidebar -->
-        <aside class="sidebar">
+        <aside class="sidebar" id="sidebar">
             <div class="logo">
                 <img src="/images/logo.jpg" alt="GradeSmart Logo">
+                <div class="school-name">
+                    <span>Philippine Malabon</span>
+                    <span>Cultural Institute</span>
+                        <div class="school-contact">
+                            <div>9 Azucena St., Longos, Malabon City, Metro Manila, Philippines</div>
+                            <div>Tel.: (02)8441-1619 • (639)77-3466393</div>
+                            <div>Email: philmalcultural58@gmail.com</div>
+                        </div>
+                </div>
             </div>
             <nav class="nav-menu">
-                <a href="/dashboard/student" class="nav-item"><span>Dashboard</span></a>
-                <a href="/dashboard/student/profile" class="nav-item"><span>My Profile</span></a>
-                <a href="/dashboard/student/enrollment" class="nav-item"><span>Enrollment</span></a>
-                <a href="/dashboard/student/grades" class="nav-item"><span>Grades</span></a>
-                <a href="/dashboard/student/announcements" class="nav-item active"><span>Announcements</span></a>
+                <a href="/dashboard/student" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/dashboard/student/profile" class="nav-item">
+                    <i class="fas fa-user"></i>
+                    <span>My Profile</span>
+                </a>
+                <a href="/dashboard/student/enrollment" class="nav-item">
+                    <i class="fas fa-school"></i>
+                    <span>Enrollment</span>
+                </a>
+                <a href="/dashboard/student/grades" class="nav-item">
+                    <i class="fas fa-star"></i>
+                    <span>Grades</span>
+                </a>
+                <a href="/dashboard/student/announcements" class="nav-item active">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Announcements</span>
+                </a>
             </nav>
         </aside>
 
+        <!-- Toggle Button -->
+        <button id="sidebarToggle" class="nav-toggle">
+            <span class="hamburger"></span>
+        </button>
+
         <!-- Main Content -->
         <div class="main-content">
+            <!-- Header (standardized from student.html) -->
             <header class="dashboard-header">
                 <div class="header-title">
-                    <h1>Announcements</h1>
+                    <h1></h1>
                 </div>
-                <div class="user-profile">
-                    <span id="username"></span>
-                    <div class="avatar-circle" id="avatar"></div>
-                    <button class="logout-btn">Logout</button>
+                <div class="user-profile dropdown" id="userDropdown">
+                    <div class="avatar-wrapper" tabindex="0" id="avatarBtn" aria-haspopup="true" aria-expanded="false">
+                        <div class="avatar-circle" id="avatar"></div>
+                        <span class="username" id="username"></span>
+                        <i class="chevron">▾</i>
+                    </div>
+                    <div class="dropdown-menu" id="dropdownMenu" aria-label="User menu">
+                        <a href="/dashboard/student/profile" class="dropdown-item">
+                            <i class="fas fa-user-circle dropdown-icon"></i> Profile
+                        </a>
+                        <div class="dropdown-item">
+                            <i class="fas fa-id-badge dropdown-icon"></i> Student
+                        </div>
+                        <a href="https://www.facebook.com/PMCI1958" class="dropdown-item" target="_blank">
+                            <i class="fab fa-facebook dropdown-icon"></i> Visit Official Facebook Page
+                        </a>
+                        <button class="dropdown-item logout-link" id="logoutTrigger" style="border:none;background:none;">
+                            <i class="fas fa-sign-out-alt dropdown-icon"></i> Logout
+                        </button>
+                    </div>
                 </div>
-                
+
                 <!-- Logout Confirmation Modal -->
                 <div class="modal-overlay" id="logoutModal">
                     <div class="modal-content">
@@ -45,6 +93,120 @@
                         </div>
                     </div>
                 </div>
+
+                <style>
+                    /* Avatar and dropdown container */
+                    .user-profile {
+                        position: relative;
+                        margin-left: auto;
+                    }
+
+                    /* Avatar circle */
+                    .avatar-circle {
+                        width: 40px;
+                        height: 40px;
+                        background-color: #016815;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        color: white;
+                        font-size: 18px;
+                        font-weight: bold;
+                        margin: 0 8px 0 0;
+                        flex-shrink: 0;
+                        border: 2px solid #ffffff;
+                    }
+
+                    /* Avatar wrapper / clickable */
+                    .avatar-wrapper {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                        cursor: pointer;
+                        position: relative;
+                        user-select: none;
+                        padding: 6px;
+                        border-radius: 50px;
+                        transition: background-color 0.2s;
+                    }
+
+                    .avatar-wrapper:hover {
+                        background-color: rgba(1, 104, 21, 0.1);
+                    }
+
+                    /* Username / last name beside avatar */
+                    .avatar-wrapper .username {
+                        font-weight: 600;
+                        color: #222;
+                        margin-right: 4px;
+                    }
+
+                    .avatar-wrapper .chevron {
+                        color: #016815;
+                        font-size: 14px;
+                        transition: transform 0.2s;
+                    }
+
+                    .avatar-wrapper[aria-expanded="true"] .chevron {
+                        transform: rotate(180deg);
+                    }
+
+                    /* Dropdown menu hidden by default and positioned */
+                    .dropdown-menu {
+                        display: none;
+                        position: absolute;
+                        right: 0;
+                        top: calc(100% + 8px);
+                        background: #fff;
+                        min-width: 220px;
+                        max-width: calc(100vw - 32px);
+                        white-space: normal;
+                        word-wrap: break-word;
+                        border-radius: 12px;
+                        box-shadow: 0 8px 24px rgba(1,104,21,0.15);
+                        padding: 8px 0;
+                        z-index: 2200;
+                        border: 1px solid #e0f2e9;
+                        font-size: 0.95rem;
+                    }
+
+                    .dropdown-menu .dropdown-item {
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                        padding: 12px 20px;
+                        color: #016815;
+                        text-decoration: none;
+                        border-radius: 8px;
+                        transition: background 0.18s, color 0.18s;
+                        font-weight: 500;
+                        cursor: pointer;
+                    }
+
+                    .dropdown-menu .dropdown-item:hover,
+                    .dropdown-menu .dropdown-item:focus {
+                        background: #e6f7ee;
+                        color: #00a82d;
+                    }
+
+                    .dropdown-menu .dropdown-icon {
+                        font-size: 1.1em;
+                        color: #00a82d;
+                        min-width: 22px;
+                        text-align: center;
+                        transition: color 0.18s;
+                    }
+
+                    .dropdown-menu .dropdown-item:hover .dropdown-icon {
+                        color: #016815;
+                    }
+
+                    /* Show dropdown when inline style or when a helper class is applied */
+                    .dropdown-menu.show {
+                        display: block !important;
+                    }
+                </style>
             </header>
 
             <div class="announcements-content">
@@ -67,7 +229,7 @@
         </div>
     </div>
 
-    <script src="/js/dashboard-common.js"></script>
+    <script src="/images/js/dashboard-common.js"></script>
     <script src="/js/avatar.js"></script>
     <script src="/js/logout.js"></script>
     <script>
@@ -82,7 +244,8 @@
                 return;
             }
 
-            document.getElementById('username').textContent = user.username;
+            const lastName = user.lastName || (user.name ? user.name.split(' ').pop() : '');
+            document.getElementById('username').textContent = lastName || user.username;
             await loadAnnouncements();
         });
 
@@ -169,6 +332,30 @@
                     }
                 });
             }
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const toggleBtn = document.getElementById('sidebarToggle');
+            
+            // Load saved state
+            const isSidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isSidebarCollapsed) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+                toggleBtn.classList.add('active');
+            }
+
+            // Add click event listener
+            toggleBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+                toggleBtn.classList.toggle('active');
+                localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+            });
         });
     </script>
 </body>

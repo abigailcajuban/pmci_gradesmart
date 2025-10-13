@@ -38,6 +38,7 @@ exports.createUser = async (req, res) => {
     }
 };
 
+
 // Academic Management
 exports.getAcademicRecords = async (req, res) => {
     try {

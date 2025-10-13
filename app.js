@@ -5,18 +5,36 @@ const cookieParser = require('cookie-parser');
 const path = require('path');
 const sequelize = require('./config/database');
 
+// Import model associations
+require('./models/associations');
+
 // Create Express app instance
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middleware setup
-app.use(cors());
+app.use(cors({
+    origin: true,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Import and use routes
+// Add request logging middleware
+app.use((req, res, next) => {
+    console.log(`${req.method} ${req.url}`);
+    console.log('Headers:', req.headers);
+    if (req.method === 'POST') {
+        console.log('Request body:', req.body);
+    }
+    next();
+});
+
+// Import routes
 const announcementRoutes = require('./routes/announcements');
-const publicRegisterRoute = require('./routes/publicRegister');
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
 const studentRoutes = require('./routes/students');
@@ -24,8 +42,9 @@ const teacherRoutes = require('./routes/teachers');
 const academicRoutes = require('./routes/academics');
 const adminRoutes = require('./routes/admin');
 const dashboardRoutes = require('./routes/dashboard');
+const apiUsersRoutes = require('./routes/adminUserRoutes');
 
-app.use('/api/announcements', announcementRoutes);
+// API routes will be mounted below
 
 // Static file serving with cache control
 app.use('/static', express.static(path.join(__dirname, 'public'), {
@@ -41,56 +60,82 @@ app.use('/static', express.static(path.join(__dirname, 'public'), {
 // Serve static assets from public directory
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Serve files from the views directory
-app.use(express.static(path.join(__dirname, 'views'), {
-    etag: false,
-    maxAge: '0',
-    setHeaders: (res, path) => {
-        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        res.setHeader('Pragma', 'no-cache');
-        res.setHeader('Expires', '0');
-    }
-}));
+// Set views directory
+app.set('views', path.join(__dirname, 'views'));
 
 // Import index route
 const indexRouter = require('./routes/index');
 
-// Setup route handlers
-app.use('/', indexRouter);
-app.use('/api/register', publicRegisterRoute);
+// Setup API routes first
 app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/students', studentRoutes); // Changed to plural for consistency
+app.use('/api/users', apiUsersRoutes); // Admin user management routes
+app.use('/api/students', studentRoutes);
 app.use('/api/teachers', teacherRoutes);
 app.use('/api/academics', academicRoutes);
+app.use('/api/announcements', announcementRoutes);
 
-// Dashboard and admin routes
+// Then mount the app routes
 app.use('/dashboard', dashboardRoutes);
 app.use('/admin', adminRoutes);  // Mount admin routes at /admin
 
-// Error handling for file not found
+// Finally mount the index router for any remaining routes
+app.use('/', indexRouter);
+
+// Development error handler
+// Will print stacktrace
+if (app.get('env') === 'development') {
+    app.use((err, req, res, next) => {
+        console.error('Error:', {
+            message: err.message,
+            error: err,
+            stack: err.stack,
+            url: req.url,
+            method: req.method
+        });
+
+        // Handle specific types of errors
+        if (err.code === 'ENOENT') {
+            return res.status(404).json({
+                message: 'File not found',
+                path: err.path
+            });
+        }
+
+        res.status(err.status || 500).json({
+            message: err.message,
+            error: err
+        });
+    });
+}
+
+// Production error handler
+// No stacktraces leaked to user
 app.use((err, req, res, next) => {
-    if (err.code === 'ENOENT') {
-        console.error('File not found:', err.path);
-        res.status(404).send('Page not found');
-    } else {
-        console.error('Error:', err);
-        res.status(500).send('Something broke!');
-    }
+    console.error('Error:', {
+        message: err.message,
+        url: req.url,
+        method: req.method
+    });
+
+    res.status(err.status || 500).json({
+        message: err.message,
+        error: {}
+    });
 });
 
-// Handle 404
+// Handle 404 - Keep this as the last route
 app.use((req, res) => {
     console.log('404 for:', req.url);
-    res.status(404).send('Page not found');
+    res.status(404).json({
+        message: 'Route not found',
+        path: req.url
+    });
 });
 
-// Database connection and server start
-sequelize.sync()
+// Database connection check
+sequelize.authenticate() // Only verify the connection without altering tables
     .then(() => {
-        app.listen(PORT, () => {
-            console.log(`Server is running on port ${PORT}`);
-        });
+        console.log('Database connection has been established successfully.');
     })
     .catch(err => {
         console.error('Database connection failed:', err);
