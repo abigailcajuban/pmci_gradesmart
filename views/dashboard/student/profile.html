@@ -540,7 +540,7 @@
         async function loadProfile() {
             try {
                 const token = localStorage.getItem('token');
-                const response = await fetch('/api/student/profile', {
+                const response = await fetch('/api/students/profile', {
                     headers: {
                         'Authorization': `Bearer ${token}`
                     }
@@ -601,7 +601,7 @@
                     grade_level: document.getElementById('yearLevelInput').value
                 };
 
-                const response = await fetch('/api/student/profile/update', {
+                const response = await fetch('/api/students/profile/update', {
                     method: 'PUT',
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -631,7 +631,7 @@
                 formData.append('avatar', file);
 
                 const token = localStorage.getItem('token');
-                const response = await fetch('/api/student/profile/avatar', {
+                const response = await fetch('/api/students/profile/avatar', {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`

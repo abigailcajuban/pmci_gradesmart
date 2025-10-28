@@ -1,0 +1,113 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Assign Subjects</title>
+  <link rel="stylesheet" href="/static/css/admin-students.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Bulk Assign Subjects</h2>
+    <p>Provide the grade key (e.g., "Grade 7" or "Grade 11-GAS") and school year to assign mapped subjects to all students in that grade.</p>
+    <div>
+      <label for="gradeKey">Grade Key</label>
+      <select id="gradeKey"><option value="">Loading...</option></select>
+    </div>
+    <div>
+      <label for="schoolYear">School Year</label>
+      <input id="schoolYear" placeholder="e.g. 2025-2026">
+    </div>
+    <div style="margin-top:1rem;">
+      <strong>Subjects preview (<span id="subjectCount">0</span>)</strong>
+      <ul id="subjectPreview" style="margin-top:0.5rem; background:#fff; padding:0.75rem; border-radius:6px; box-shadow:0 2px 6px rgba(0,0,0,0.06); max-height:200px; overflow:auto;"></ul>
+    </div>
+    <div style="margin-top:1rem;">
+      <button id="assignBtn" class="btn-primary">Assign Subjects</button>
+      <span id="result" style="margin-left:1rem"></span>
+    </div>
+  </div>
+
+    <style>
+      /* Simple modal */
+      .confirm-modal { position: fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.45); z-index:4000; }
+      .confirm-modal.active { display:flex; }
+      .confirm-box { background:#fff; padding:1.25rem; border-radius:8px; width:420px; box-shadow:0 10px 30px rgba(0,0,0,0.12); }
+      .confirm-actions { display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1rem; }
+    </style>
+
+    <div class="confirm-modal" id="confirmModal">
+      <div class="confirm-box">
+        <h3 id="confirmTitle">Confirm assignment</h3>
+        <div id="confirmBody">Are you sure you want to assign subjects?</div>
+        <div class="confirm-actions">
+          <button id="cancelConfirm" class="btn-cancel">Cancel</button>
+          <button id="doConfirm" class="btn-submit">Yes, assign</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    async function loadGradeKeys() {
+      const sel = document.getElementById('gradeKey');
+      const preview = document.getElementById('subjectPreview');
+      const countEl = document.getElementById('subjectCount');
+      sel.innerHTML = '<option value="">(loading)</option>';
+      try {
+        const res = await fetch('/admin/api/admin/grade-keys', { credentials: 'include' });
+        const map = await res.json();
+        sel.innerHTML = '<option value="">Select grade key</option>' + Object.keys(map).map(k => `<option value="${k}">${k}</option>`).join('');
+        sel.addEventListener('change', () => {
+          const k = sel.value;
+          preview.innerHTML = '';
+          countEl.textContent = 0;
+          if (!k) return;
+          const list = map[k] || [];
+          countEl.textContent = list.length;
+          list.forEach(s => {
+            const li = document.createElement('li'); li.textContent = s; preview.appendChild(li);
+          });
+        });
+      } catch (err) {
+        sel.innerHTML = '<option value="">(failed to load)</option>';
+        console.error('Failed to load grade keys', err);
+      }
+    }
+
+    const confirmModal = document.getElementById('confirmModal');
+    const cancelConfirm = document.getElementById('cancelConfirm');
+    const doConfirm = document.getElementById('doConfirm');
+
+    document.getElementById('assignBtn').addEventListener('click', () => {
+      const gradeKey = document.getElementById('gradeKey').value.trim();
+      const schoolYear = document.getElementById('schoolYear').value.trim();
+      const preview = document.getElementById('subjectPreview');
+      const count = document.getElementById('subjectCount').textContent;
+      const resEl = document.getElementById('result');
+      resEl.textContent = '';
+      if (!gradeKey || !schoolYear) return resEl.textContent = 'GradeKey and SchoolYear required';
+      // show confirmation modal with preview counts
+      document.getElementById('confirmTitle').textContent = `Assign ${count} subjects to students of ${gradeKey}`;
+      document.getElementById('confirmBody').innerHTML = `You are about to assign <strong>${count}</strong> subjects per student for the grade <strong>${gradeKey}</strong> for school year <strong>${schoolYear}</strong>.<br><br>Proceed?`;
+      confirmModal.classList.add('active');
+      // attach handlers
+      const onCancel = () => { confirmModal.classList.remove('active'); cleanup(); };
+      const onDo = async () => {
+        confirmModal.classList.remove('active');
+        try {
+          const resp = await fetch('/admin/api/admin/assign-subjects', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ gradeKey, schoolYear }) });
+          const json = await resp.json();
+          if (!resp.ok) throw new Error(json.error || JSON.stringify(json));
+          document.getElementById('result').textContent = json.message || 'Assigned';
+        } catch (err) {
+          document.getElementById('result').textContent = 'Error: ' + err.message;
+        } finally { cleanup(); }
+      };
+      function cleanup() { cancelConfirm.removeEventListener('click', onCancel); doConfirm.removeEventListener('click', onDo); }
+      cancelConfirm.addEventListener('click', onCancel);
+      doConfirm.addEventListener('click', onDo);
+    });
+
+    loadGradeKeys();
+  </script>
+</body>
+</html>

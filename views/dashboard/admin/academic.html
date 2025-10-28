@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/css/toggle-button.css">
     <link rel="stylesheet" href="/css/admin-main-dashboard.css">
     <link rel="stylesheet" href="/css/admin-academic.css">
+    <link rel="stylesheet" href="/css/admin-enrollment-stats.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         /* Avatar and dropdown container */
@@ -52,6 +53,10 @@
                 <a href="/admin/users" class="nav-item" data-title="Manage Users">
                     <i class="fas fa-user-cog"></i>
                     <span>Manage Users</span>
+                </a>
+                <a href="/admin/students" class="nav-item" data-title="Student Management">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>Student Management</span>
                 </a>
                 <a href="/admin/enrollment" class="nav-item" data-title="Student Enrollment">
                     <i class="fas fa-user-plus"></i>
@@ -216,6 +221,17 @@
                 <!-- Department Management -->
                 <div class="content-section">
                     <div class="section-header">
+                        <h2>Enrollment Statistics</h2>
+                    </div>
+                    <div class="enrollment-stats">
+                        <div class="education-levels">
+                            <!-- Enrollment statistics will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="section-header">
                         <h2>Departments</h2>
                         <div class="header-actions">
                             <button class="action-btn">
@@ -236,63 +252,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td>Information Technology</td>
-                                    <td>Dr. John Smith</td>
-                                    <td>12</td>
-                                    <td>245</td>
-                                    <td>
-                                        <div class="table-actions">
-                                            <button class="action-btn edit" title="Edit">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
-                                            <button class="action-btn" title="View Details">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-                                            <button class="action-btn delete" title="Delete">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Computer Science</td>
-                                    <td>Dr. Maria Garcia</td>
-                                    <td>15</td>
-                                    <td>180</td>
-                                    <td>
-                                        <div class="table-actions">
-                                            <button class="action-btn edit" title="Edit">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
-                                            <button class="action-btn" title="View Details">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-                                            <button class="action-btn delete" title="Delete">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Engineering</td>
-                                    <td>Dr. Robert Chen</td>
-                                    <td>18</td>
-                                    <td>320</td>
-                                    <td>
-                                        <div class="table-actions">
-                                            <button class="action-btn edit" title="Edit">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
-                                            <button class="action-btn" title="View Details">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-                                            <button class="action-btn delete" title="Delete">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
+                                <!-- Department data will be loaded dynamically -->
                             </tbody>
                         </table>
                     </div>
@@ -313,8 +273,8 @@
         </div>
     </div>
 
-    <script src="/static/js/dashboard-common.js"></script>
-    <script src="/static/js/admin-academic.js"></script>
+    <script src="/js/dashboard-common.js"></script>
+    <script src="/js/admin-academic.js"></script>
     <script src="/js/admin-nav.js"></script>
     <style>
         .avatar-wrapper{display:flex;align-items:center;gap:8px;cursor:pointer}

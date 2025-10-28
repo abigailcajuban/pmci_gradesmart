@@ -74,10 +74,12 @@
               sn.value = item.studentNumber;
               // set education/grade/section if present
               if (item.educationLevel) {
-                const el = document.getElementById('educationLevel');
-                if (el) {
-                  el.value = item.educationLevel;
-                  el.dispatchEvent(new Event('change'));
+                // set the matching educationLevel radio
+                const radios = document.querySelectorAll('input[name="educationLevel"]');
+                if (radios && radios.length) {
+                  radios.forEach(r => { r.checked = (r.value === item.educationLevel); });
+                  // dispatch change
+                  radios[0].dispatchEvent(new Event('change'));
                 }
               }
               if (item.gradeLevel) {
@@ -136,9 +138,12 @@
 
       // Trigger change to populate grade options then set grade
       const educationEl = document.getElementById('educationLevel');
-      if (educationEl && parsed.educationLevel) {
-        educationEl.value = parsed.educationLevel;
-        educationEl.dispatchEvent(new Event('change'));
+      if (parsed.educationLevel) {
+        const radios = document.querySelectorAll('input[name="educationLevel"]');
+        if (radios && radios.length) {
+          radios.forEach(r => { r.checked = (r.value === parsed.educationLevel); });
+          radios[0].dispatchEvent(new Event('change'));
+        }
       }
 
       setInputValue('gradeLevel', parsed.gradeLevel);

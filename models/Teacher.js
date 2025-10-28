@@ -31,6 +31,22 @@ const Teacher = sequelize.define('Teacher', {
   subject: {
     type: DataTypes.STRING,
     allowNull: false
+  },
+  title: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
+  specialization: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
+  assigned_grade: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
+  assigned_section: {
+    type: DataTypes.STRING,
+    allowNull: true
   }
 }, {
   timestamps: true

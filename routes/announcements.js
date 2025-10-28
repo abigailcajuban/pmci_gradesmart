@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { authenticate: auth } = require('../middlewares/auth');
+const { authenticate: auth, authorize } = require('../middlewares/auth');
 const Announcement = require('../models/Announcement');
 
 // Get all announcements
@@ -18,8 +18,8 @@ router.get('/', auth, (req, res, next) => {
     });
 });
 
-// Create a new announcement
-router.post('/', auth, (req, res, next) => {
+// Create a new announcement (admin only)
+router.post('/', auth, authorize(['admin']), (req, res, next) => {
     const { title, content, target } = req.body;
     
     if (!title || !content || !target) {
@@ -31,7 +31,7 @@ router.post('/', auth, (req, res, next) => {
         content,
         target,
         authorId: req.user.id,
-        authorType: 'admin',
+        authorType: req.user.role || 'admin',
         publishDate: new Date()
     })
     .then(announcement => {
@@ -58,8 +58,8 @@ router.get('/:id', auth, (req, res, next) => {
     });
 });
 
-// Update an announcement
-router.put('/:id', auth, (req, res, next) => {
+// Update an announcement (admin only)
+router.put('/:id', auth, authorize(['admin']), (req, res, next) => {
     const { title, content, target } = req.body;
     
     Announcement.findByPk(req.params.id)
@@ -68,7 +68,8 @@ router.put('/:id', auth, (req, res, next) => {
             return res.status(404).json({ error: 'Announcement not found' });
         }
 
-        if (announcement.authorId !== req.user.id) {
+        // Allow admins to update any announcement; otherwise only the author may update
+        if (req.user.role !== 'admin' && announcement.authorId !== req.user.id) {
             return res.status(403).json({ error: 'Not authorized to update this announcement' });
         }
 
@@ -88,15 +89,16 @@ router.put('/:id', auth, (req, res, next) => {
     });
 });
 
-// Delete an announcement
-router.delete('/:id', auth, (req, res, next) => {
+// Delete an announcement (admin only)
+router.delete('/:id', auth, authorize(['admin']), (req, res, next) => {
     Announcement.findByPk(req.params.id)
     .then(announcement => {
         if (!announcement) {
             return res.status(404).json({ error: 'Announcement not found' });
         }
 
-        if (announcement.authorId !== req.user.id) {
+        // Allow admins to delete any announcement; otherwise only the author may delete
+        if (req.user.role !== 'admin' && announcement.authorId !== req.user.id) {
             return res.status(403).json({ error: 'Not authorized to delete this announcement' });
         }
 

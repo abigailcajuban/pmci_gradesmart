@@ -1,0 +1,183 @@
+/* Print-specific styles for enrollment form */
+@media print {
+    /* Page setup */
+    @page {
+        size: A4;
+        margin: 0.75in;
+    }
+
+    /* Reset and hide UI elements */
+    body {
+        background: white !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: auto !important;
+    }
+
+    /* Hide all non-form elements */
+    .dashboard-container,
+    .sidebar,
+    .nav-toggle,
+    .dashboard-header,
+    .header-actions,
+    .import-section,
+    .form-actions {
+        display: none !important;
+    }
+
+    /* Show only the form */
+    #enrollmentForm {
+        display: block !important;
+        visibility: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        background: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+    }
+
+    /* Logo and header */
+    .print-header {
+        display: block !important;
+        text-align: center !important;
+        margin-bottom: 30px !important;
+    }
+
+    .school-info {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin-bottom: 20px !important;
+    }
+
+    .logo-container {
+        width: 80px !important;
+        height: 80px !important;
+        margin-right: 20px !important;
+    }
+
+    .print-logo {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain !important;
+    }
+
+    .school-details h1 {
+        font-size: 18pt !important;
+        font-weight: bold !important;
+        margin-bottom: 8px !important;
+    }
+
+    .school-details p {
+        margin: 3px 0 !important;
+        font-size: 10pt !important;
+        line-height: 1.4 !important;
+    }
+
+    .form-title {
+        font-size: 16pt !important;
+        font-weight: bold !important;
+        margin: 20px 0 !important;
+        text-transform: uppercase !important;
+    }
+
+    /* Form sections */
+    .form-section {
+        margin-bottom: 25px !important;
+        page-break-inside: avoid !important;
+    }
+
+    .form-section h2 {
+        font-size: 14pt !important;
+        color: #000 !important;
+        margin-bottom: 15px !important;
+        border-bottom: 1px solid #000 !important;
+        padding-bottom: 5px !important;
+    }
+
+    /* Form inputs */
+    .form-group {
+        margin-bottom: 12px !important;
+    }
+
+    .form-group label {
+        display: block !important;
+        margin-bottom: 4px !important;
+        font-size: 11pt !important;
+        font-weight: normal !important;
+    }
+
+    input, select, textarea {
+        border: 1px solid #000 !important;
+        padding: 4px 8px !important;
+        font-size: 11pt !important;
+        background: white !important;
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        width: 100% !important;
+    }
+
+    /* Radio buttons and checkboxes */
+    .radio-group {
+        margin: 10px 0 !important;
+    }
+
+    .radio-option {
+        display: block !important;
+        margin-bottom: 8px !important;
+        position: relative !important;
+        padding-left: 25px !important;
+    }
+
+    input[type="radio"],
+    input[type="checkbox"] {
+        width: 12px !important;
+        height: 12px !important;
+        margin-right: 8px !important;
+        border: 1px solid #000 !important;
+    }
+
+    /* Required markers */
+    .required {
+        color: #000 !important;
+        font-weight: bold !important;
+    }
+
+    /* Grid layouts */
+    .grid,
+    .info-grid {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
+        gap: 15px !important;
+    }
+
+    /* Signature area */
+    .sig-box {
+        border: 1px solid #000 !important;
+        height: 60px !important;
+        margin-top: 15px !important;
+        background: none !important;
+    }
+
+    /* Footer with page numbers */
+    .print-footer {
+        position: fixed !important;
+        bottom: 0.5in !important;
+        left: 0.75in !important;
+        right: 0.75in !important;
+        text-align: center !important;
+        font-size: 9pt !important;
+        border-top: 1px solid #000 !important;
+        padding-top: 10px !important;
+        display: block !important;
+    }
+
+    .page-number::after {
+        content: counter(page) " of " counter(pages) !important;
+    }
+}

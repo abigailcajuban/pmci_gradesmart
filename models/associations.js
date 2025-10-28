@@ -3,6 +3,9 @@ const Student = require('./Student');
 const Teacher = require('./Teacher');
 const Admin = require('./Admin');
 const Request = require('./Request');
+const Academic = require('./Academic');
+const Subject = require('./Subject');
+const GradeSubject = require('./GradeSubject');
 
 // Define User-Student association (one-to-one)
 User.hasOne(Student, {
@@ -64,10 +67,18 @@ Request.belongsTo(User, {
     }
 });
 
+// Academic relations: Student has many Academic records
+Student.hasMany(Academic, { foreignKey: 'studentId', onDelete: 'CASCADE' });
+Academic.belongsTo(Student, { foreignKey: 'studentId' });
+
+
+
+
+
 module.exports = {
     User,
     Student,
     Teacher,
-    Admin
-    ,Request
+    Admin,
+    Request
 };

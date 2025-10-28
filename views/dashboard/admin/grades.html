@@ -187,7 +187,7 @@
                 </div>
             </div>
             <nav class="nav-menu">
-                <a href="/admin" class="nav-item" data-title="Dashboard">
+                <a href="/admin" class="nav-item active" data-title="Dashboard">
                     <i class="fas fa-tachometer-alt"></i>
                     <span>Dashboard</span>
                 </a>
@@ -195,11 +195,15 @@
                     <i class="fas fa-user-cog"></i>
                     <span>Manage Users</span>
                 </a>
+                <a href="/admin/students" class="nav-item" data-title="Student Management">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>Student Management</span>
+                </a>
                 <a href="/admin/enrollment" class="nav-item" data-title="Student Enrollment">
                     <i class="fas fa-user-plus"></i>
                     <span>Student Enrollment</span>
                 </a>
-                <a href="/admin/grades" class="nav-item active" data-title="Grade Monitoring">
+                <a href="/admin/grades" class="nav-item" data-title="Grade Monitoring">
                     <i class="fas fa-chart-line"></i>
                     <span>Grade Monitoring</span>
                 </a>
@@ -260,38 +264,38 @@
 
             <!-- Quick Stats -->
             <div class="stats-container">
-                <div class="stat-card">
-                    <i class="fas fa-users" style="font-size: 2rem; color: #006400;"></i>
-                    <div class="stat-info">
-                        <h3>Total Students</h3>
-                        <p style="font-size: 1.5rem; font-weight: 600; margin: 0.5rem 0;">450</p>
-                        <span class="stat-change" style="color: #4CAF50;">+5.2% from last term</span>
+                    <div class="stat-card">
+                        <i class="fas fa-users" style="font-size: 2rem; color: #006400;"></i>
+                        <div class="stat-info">
+                            <h3>Total Students</h3>
+                            <p id="grades-total-students" style="font-size: 1.5rem; font-weight: 600; margin: 0.5rem 0;">Loading...</p>
+                            <span class="stat-change" id="grades-total-students-change">&nbsp;</span>
+                        </div>
                     </div>
-                </div>
-                <div class="stat-card">
-                    <i class="fas fa-graduation-cap" style="font-size: 2rem; color: #006400;"></i>
-                    <div class="stat-info">
-                        <h3>Passing Rate</h3>
-                        <p style="font-size: 1.5rem; font-weight: 600; margin: 0.5rem 0;">85%</p>
-                        <span class="stat-change" style="color: #4CAF50;">+2.3% from last term</span>
+                    <div class="stat-card">
+                        <i class="fas fa-graduation-cap" style="font-size: 2rem; color: #006400;"></i>
+                        <div class="stat-info">
+                            <h3>Passing Rate</h3>
+                            <p id="grades-passing-rate" style="font-size: 1.5rem; font-weight: 600; margin: 0.5rem 0;">Loading...</p>
+                            <span class="stat-change" id="grades-passing-rate-change">&nbsp;</span>
+                        </div>
                     </div>
-                </div>
-                <div class="stat-card">
-                    <i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: #006400;"></i>
-                    <div class="stat-info">
-                        <h3>At Risk Students</h3>
-                        <p style="font-size: 1.5rem; font-weight: 600; margin: 0.5rem 0;">45</p>
-                        <span class="stat-change" style="color: #FF9800;">Needs attention</span>
+                    <div class="stat-card">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: #006400;"></i>
+                        <div class="stat-info">
+                            <h3>At Risk Students</h3>
+                            <p id="grades-at-risk" style="font-size: 1.5rem; font-weight: 600; margin: 0.5rem 0;">Loading...</p>
+                            <span class="stat-change" id="grades-at-risk-change">&nbsp;</span>
+                        </div>
                     </div>
-                </div>
-                <div class="stat-card">
-                    <i class="fas fa-chart-line" style="font-size: 2rem; color: #006400;"></i>
-                    <div class="stat-info">
-                        <h3>Average Grade</h3>
-                        <p style="font-size: 1.5rem; font-weight: 600; margin: 0.5rem 0;">82.5</p>
-                        <span class="stat-change" style="color: #4CAF50;">+1.2 points</span>
+                    <div class="stat-card">
+                        <i class="fas fa-chart-line" style="font-size: 2rem; color: #006400;"></i>
+                        <div class="stat-info">
+                            <h3>Average Grade</h3>
+                            <p id="grades-average" style="font-size: 1.5rem; font-weight: 600; margin: 0.5rem 0;">Loading...</p>
+                            <span class="stat-change" id="grades-average-change">&nbsp;</span>
+                        </div>
                     </div>
-                </div>
             </div>
 
             <!-- Grade Analytics -->
@@ -374,111 +378,98 @@
         const gradeDistributionCtx = document.getElementById('gradeDistributionChart').getContext('2d');
         const subjectPerformanceCtx = document.getElementById('subjectPerformanceChart').getContext('2d');
 
-        // Grade Distribution Chart
-        new Chart(gradeDistributionCtx, {
-            type: 'bar',
-            data: {
-                labels: ['90-100', '85-89', '80-84', '75-79', '70-74', 'Below 70'],
-                datasets: [{
-                    label: 'Number of Students',
-                    data: [45, 78, 120, 95, 35, 25],
-                    backgroundColor: [
-                        '#4caf50',
-                        '#8bc34a',
-                        '#cddc39',
-                        '#ffc107',
-                        '#ff9800',
-                        '#f44336'
-                    ]
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'top',
-                    },
-                    title: {
-                        display: true,
-                        text: 'Grade Distribution'
-                    }
+        // Populate stat cards and charts from API
+        (async function loadGradesAnalytics() {
+            const token = localStorage.getItem('token');
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+            try {
+                // Basic stats from dashboard-stats for totals and averages
+                const statsRes = await fetch('/api/dashboard-stats', { headers });
+                if (statsRes.ok) {
+                    const s = await statsRes.json();
+                    document.getElementById('grades-total-students').textContent = s.totalStudents ?? '—';
                 }
-            }
-        });
 
-        // Subject Performance Chart
-        new Chart(subjectPerformanceCtx, {
-            type: 'line',
-            data: {
-                labels: ['Q1', 'Q2', 'Q3', 'Q4'],
-                datasets: [{
-                    label: 'Mathematics',
-                    data: [82, 85, 87, 86],
-                    borderColor: '#2196f3',
-                    tension: 0.4
-                }, {
-                    label: 'Science',
-                    data: [78, 80, 83, 85],
-                    borderColor: '#4caf50',
-                    tension: 0.4
-                }, {
-                    label: 'English',
-                    data: [85, 87, 86, 88],
-                    borderColor: '#ff9800',
-                    tension: 0.4
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'top',
-                    },
-                    title: {
-                        display: true,
-                        text: 'Subject Performance Trends'
-                    }
+                // Grade distribution (A-F) — reuse existing endpoint
+                const distRes = await fetch('/api/admin/grade-distribution', { headers });
+                if (distRes.ok) {
+                    const dist = await distRes.json();
+                    const gdCtx = document.getElementById('gradeDistributionChart').getContext('2d');
+                    new Chart(gdCtx, {
+                        type: 'bar',
+                        data: { labels: dist.labels, datasets: [{ label: 'Students', data: dist.data, backgroundColor: '#4caf50' }] },
+                        options: { responsive: true, plugins: { legend: { display: false } } }
+                    });
                 }
+
+                // Subject performance by quarter
+                const spRes = await fetch('/api/admin/subject-performance', { headers });
+                if (spRes.ok) {
+                    const sp = await spRes.json();
+                    const spCtx = document.getElementById('subjectPerformanceChart').getContext('2d');
+                    new Chart(spCtx, { type: 'line', data: { labels: sp.labels, datasets: sp.datasets }, options: { responsive: true } });
+                }
+
+                // Populate grades table from API
+                const gradesRes = await fetch('/api/admin/grades?limit=50', { headers });
+                if (gradesRes.ok) {
+                    const rows = await gradesRes.json();
+                    const tableBody = document.getElementById('gradesTableBody');
+                    tableBody.innerHTML = '';
+                    rows.forEach(r => {
+                        const name = `${r.first_name || ''} ${r.last_name || ''}`.trim() || (r.student_number || '—');
+                        const gradeVal = r.grade || '—';
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${escapeHtml(r.student_number || '')}</td>
+                            <td>${escapeHtml(name)}</td>
+                            <td>${escapeHtml(r.grade_level || '')}</td>
+                            <td>${escapeHtml(r.section || '')}</td>
+                            <td>${escapeHtml(r.subject || '')}</td>
+                            <td class="grade-value ${getGradeClass(gradeVal)}">${escapeHtml(gradeVal)}</td>
+                            <td><span class="grade-status status-${getStatusClass(gradeVal)}">${escapeHtml(getStatusText(gradeVal))}</span></td>
+                            <td>
+                                <div class="grade-actions">
+                                    <button class="grade-action-btn view" title="View Details"><i class="fas fa-eye"></i></button>
+                                </div>
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                }
+            } catch (err) {
+                console.error('Error loading grades analytics:', err);
             }
-        });
-
-        // Populate table with dummy data
-        const tableBody = document.getElementById('gradesTableBody');
-        const dummyData = [
-            { id: 'STU001', name: 'John Doe', level: '7', section: 'A', subject: 'Mathematics', grade: '92', status: 'passing' },
-            { id: 'STU002', name: 'Jane Smith', level: '7', section: 'A', subject: 'Mathematics', grade: '78', status: 'warning' },
-            { id: 'STU003', name: 'Mike Johnson', level: '7', section: 'A', subject: 'Mathematics', grade: '65', status: 'failing' }
-        ];
-
-        dummyData.forEach(student => {
-            const row = document.createElement('tr');
-            row.innerHTML = `
-                <td>${student.id}</td>
-                <td>${student.name}</td>
-                <td>${student.level}</td>
-                <td>${student.section}</td>
-                <td>${student.subject}</td>
-                <td class="grade-value ${getGradeClass(student.grade)}">${student.grade}</td>
-                <td><span class="grade-status status-${student.status}">${student.status}</span></td>
-                <td>
-                    <div class="grade-actions">
-                        <button class="grade-action-btn view" title="View Details">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                        <button class="grade-action-btn edit" title="Edit Grade">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                    </div>
-                </td>
-            `;
-            tableBody.appendChild(row);
-        });
+        })();
 
         function getGradeClass(grade) {
-            const numGrade = parseInt(grade);
-            if (numGrade >= 85) return 'high';
-            if (numGrade >= 75) return 'medium';
+            const n = parseFloat(grade);
+            if (isNaN(n)) return '';
+            if (n >= 85) return 'high';
+            if (n >= 75) return 'medium';
             return 'low';
+        }
+
+        function getStatusClass(grade) {
+            const n = parseFloat(grade);
+            if (isNaN(n)) return 'unknown';
+            if (n >= 85) return 'passing';
+            if (n >= 75) return 'warning';
+            return 'failing';
+        }
+
+        function getStatusText(grade) {
+            const n = parseFloat(grade);
+            if (isNaN(n)) return '—';
+            if (n >= 85) return 'passing';
+            if (n >= 75) return 'warning';
+            return 'failing';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, function (m) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"})[m]; });
         }
     </script>
 

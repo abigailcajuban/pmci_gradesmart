@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/css/admin-main-dashboard.css">
     <link rel="stylesheet" href="/css/admin-nav-modern.css">
     <link rel="stylesheet" href="/css/admin-enrollment.css">
+    <link rel="stylesheet" href="/css/print.css" media="print">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
@@ -44,13 +45,17 @@
                 </div>
             </div>
             <nav class="nav-menu">
-                <a href="/admin" class="nav-item" data-title="Dashboard">
+                <a href="/admin" class="nav-item active" data-title="Dashboard">
                     <i class="fas fa-tachometer-alt"></i>
                     <span>Dashboard</span>
                 </a>
                 <a href="/admin/users" class="nav-item" data-title="Manage Users">
                     <i class="fas fa-user-cog"></i>
                     <span>Manage Users</span>
+                </a>
+                <a href="/admin/students" class="nav-item" data-title="Student Management">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>Student Management</span>
                 </a>
                 <a href="/admin/enrollment" class="nav-item" data-title="Student Enrollment">
                     <i class="fas fa-user-plus"></i>
@@ -119,100 +124,270 @@
 
             <!-- Page Content -->
             <div class="dashboard-content">
+                <!-- Print-only container -->
+                <div class="print-container">
+                    <div class="print-header">
+                        <img src="/images/logo.jpg" alt="PMCI Logo" class="print-logo">
+                        <h1>Philippine Malabon Cultural Institute</h1>
+                        <p>9 Azucena St., Longos, Malabon City, Metro Manila, Philippines</p>
+                        <p>Tel.: (02)8441-1619 • (639)77-3466393</p>
+                        <p>Email: philmalcultural58@gmail.com</p>
+                        <h2>STUDENT ENROLLMENT FORM</h2>
+                    </div>
+                </div>
                 <form id="enrollmentForm" action="/admin/enrollment" method="POST">
+                    <!-- Print-only header -->
+                    <div class="print-header">
+                        <div class="school-info">
+                            <div class="logo-container">
+                                <img src="/images/logo.jpg" alt="PMCI Logo" class="print-logo">
+                            </div>
+                            <div class="school-details">
+                                <h1>Philippine Malabon Cultural Institute</h1>
+                                <p>9 Azucena St., Longos, Malabon City,</p>
+                                <p>Metro Manila, Philippines</p>
+                                <p>Tel.: (02)8441-1619 • (639)77-3466393</p>
+                                <p>Email: philmalcultural58@gmail.com</p>
+                            </div>
+                        </div>
+                        <h2 class="form-title">STUDENT ENROLLMENT FORM</h2>
+                    </div>
+                    
                     <div class="form-section">
-                        <h2>Basic Information</h2>
+                        <h2>Student's Information</h2>
+
+                        <div class="form-group department-selection">
+                            <label>Department <span class="required">*</span></label>
+                            <div class="radio-group">
+                                <label class="radio-option">
+                                    <input type="radio" name="educationLevel" value="Preschool" required>
+                                    <span class="radio-label">Preschool</span>
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="educationLevel" value="Elementary" required>
+                                    <span class="radio-label">Elementary</span>
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="educationLevel" value="Junior High School" required>
+                                    <span class="radio-label">Junior High School</span>
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="educationLevel" value="Senior High School" required>
+                                    <span class="radio-label">Senior High School</span>
+                                </label>
+                            </div>
+                        </div>
+
                         <div class="form-group">
                             <label for="studentNumber">Student Number <span class="required">*</span></label>
-                            <input type="text" id="studentNumber" name="studentNumber" required placeholder="e.g. 2025-0077">
+                            <input type="text" id="studentNumber" name="studentNumber" placeholder="e.g. 2025-0077" required aria-required="true">
                         </div>
-                        <div class="form-group">
-                            <label for="firstName">First Name <span class="required">*</span></label>
-                            <input type="text" id="firstName" name="firstName" required>
+
+                        <div class="form-group name-grid">
+                            <label>English Name <span class="required">*</span></label>
+                            <div class="grid">
+                                    <div><input type="text" id="lastName" name="lastName" placeholder="Last Name" required aria-required="true"></div>
+                                    <div><input type="text" id="firstName" name="firstName" placeholder="First Name" required aria-required="true"></div>
+                                    <div>
+                                        <input type="text" id="middleName" name="middleName" placeholder="Middle Name" aria-required="false">
+                                        <div class="small-note">(optional)</div>
+                                    </div>
+                                    <div>
+                                        <input type="text" id="suffix" name="suffix" placeholder="Suffix (Jr., III)" aria-required="false">
+                                    </div>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="middleName">Middle Name</label>
-                            <input type="text" id="middleName" name="middleName">
+
+                        <div class="form-group name-grid">
+                            <label>Chinese Name</label>
+                            <div class="grid">
+                                    <div><input type="text" id="chineseLastName" name="chineseLastName" placeholder="姓" aria-required="false"></div>
+                                    <div><input type="text" id="chineseFirstName" name="chineseFirstName" placeholder="名" aria-required="false"></div>
+                                    <div><input type="text" id="chineseMiddleName" name="chineseMiddleName" placeholder="中间名" aria-required="false"></div>
+                                </div>
+                                <!-- hidden combined Chinese name used by server mapping -->
+                                <input type="hidden" id="chineseName" name="chineseName" value="">
                         </div>
-                        <div class="form-group">
-                            <label for="lastName">Last Name <span class="required">*</span></label>
-                            <input type="text" id="lastName" name="lastName" required>
+
+                        <div class="form-group small-grid">
+                            <div>
+                                <label for="dateOfBirth">Birthdate <span class="required">*</span></label>
+                                <input type="date" id="dateOfBirth" name="dateOfBirth" required aria-required="true">
+                            </div>
+                            <div>
+                                <label for="gradeLevel">Grade Level <span class="required">*</span></label>
+                                <select id="gradeLevel" name="gradeLevel" required aria-required="true">
+                                    <option value="">Select Grade Level</option>
+                                    <option>Nursery</option>
+                                    <option>Grade 1</option>
+                                    <option>Grade 2</option>
+                                    <option>Grade 3</option>
+                                    <option>Grade 4</option>
+                                    <option>Grade 5</option>
+                                    <option>Grade 6</option>
+                                    <option>Grade 7</option>
+                                    <option>Grade 8</option>
+                                    <option>Grade 9</option>
+                                    <option>Grade 10</option>
+                                    <option>Grade 11 - GAS</option>
+                                    <option>Grade 11 - ABM</option>
+                                    <option>Grade 12 - GAS</option>
+                                    <option>Grade 12 - ABM</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="age">Age <span class="required">*</span></label>
+                                <input type="number" id="age" name="age" min="1" max="30" required aria-required="true">
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="suffix">Suffix</label>
-                            <input type="text" id="suffix" name="suffix">
-                        </div>
-                        <div class="form-group">
-                            <label for="chineseName">Chinese Name</label>
-                            <input type="text" id="chineseName" name="chineseName">
-                        </div>
-                        <div class="form-group">
-                            <label for="gender">Gender <span class="required">*</span></label>
-                            <select id="gender" name="gender" required>
-                                <option value="">Select Gender</option>
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="dateOfBirth">Date of Birth <span class="required">*</span></label>
-                            <input type="date" id="dateOfBirth" name="dateOfBirth" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="placeOfBirth">Place of Birth <span class="required">*</span></label>
-                            <input type="text" id="placeOfBirth" name="placeOfBirth" required>
+                        <div class="form-group small-grid">
+                            <div>
+                                <label for="gender">Gender <span class="required">*</span></label>
+                                <select id="gender" name="gender" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="placeOfBirth">Place of Birth <span class="required">*</span></label>
+                                <input type="text" id="placeOfBirth" name="placeOfBirth" placeholder="City, Province" required aria-required="true">
+                            </div>
+                            <div>
+                                <label for="nationality">Nationality</label>
+                                <input type="text" id="nationality" name="nationality" placeholder="e.g., Filipino" aria-required="false">
+                            </div>
                         </div>
                     </div>
 
                     <div class="form-section">
-                        <h2>Educational Information</h2>
+                        <h2>Parent / Guardian's Information</h2>
+                        
+                        <!-- Father's Information -->
+                        <div class="info-subsection">
+                            <h3>Father's Information</h3>
+                            <div class="info-grid">
+                                <div class="form-group">
+                                    <label for="father_name">Full Name</label>
+                                    <input type="text" id="father_name" name="father_name" placeholder="Enter father's full name" aria-required="false">
+                                </div>
+                                <div class="form-group">
+                                    <label for="father_occupation">Occupation</label>
+                                    <input type="text" id="father_occupation" name="father_occupation" placeholder="Enter occupation" aria-required="false">
+                                </div>
+                                <div class="form-group">
+                                    <label for="father_contact">Contact Number</label>
+                                    <input type="tel" id="father_contact" name="father_contact" placeholder="Enter contact number" aria-required="false">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mother's Information -->
+                        <div class="info-subsection">
+                            <h3>Mother's Information</h3>
+                            <div class="info-grid">
+                                <div class="form-group">
+                                    <label for="mother_name">Maiden Name<span class="optional"></span></label>
+                                    <input type="text" id="mother_name" name="mother_name" placeholder="Enter mother's maiden name" aria-required="false">
+                                </div>
+                                <div class="form-group">
+                                    <label for="mother_occupation">Occupation <span class="optional"></span></label>
+                                    <input type="text" id="mother_occupation" name="mother_occupation" placeholder="Enter occupation" aria-required="false">
+                                </div>
+                                <div class="form-group">
+                                    <label for="mother_contact">Contact Number <span class="optional"></span></label>
+                                    <input type="tel" id="mother_contact" name="mother_contact" placeholder="Enter contact number" aria-required="false">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Guardian's Information -->
+                        <div class="info-subsection">
+                            <h3>Guardian's Information <span class="small-note">(If different from parents)</span></h3>
+                            <div class="info-grid">
+                                <div class="form-group">
+                                    <label for="guardian_name">Full Name <span class="optional"></span></label>
+                                    <input type="text" id="guardian_name" name="guardian_name" placeholder="Enter guardian's full name" aria-required="false">
+                                </div>
+                                <div class="form-group">
+                                    <label for="guardian_contact">Contact Number <span class="optional"></span></label>
+                                <input type="tel" id="guardian_contact" name="guardian_contact" aria-required="false">
+                            </div>
+                        </div>
+
                         <div class="form-group">
-                            <label for="educationLevel">Education Level <span class="required">*</span></label>
-                            <select id="educationLevel" name="educationLevel" required>
-                                <option value="">Select Level</option>
-                                <option value="Preschool">Preschool</option>
-                                <option value="Elementary">Elementary</option>
-                                <option value="Junior High School">Junior High School</option>
-                                <option value="Senior High School">Senior High School</option>
-                            </select>
+                            <label for="home_address">Home Address <span class="required">*</span></label>
+                            <input type="text" id="home_address" name="home_address" required aria-required="true">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">E-mail Address <span class="required">*</span></label>
+                            <input type="email" id="email" name="email" required aria-required="true">
+                        </div>
+
+                        <div class="form-group signature">
+                            <label>Parent's / Guardian's Signature</label>
+                            <div class="sig-box">Sign here</div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>THIS PORTION IS FOR AUTHORIZED OFFICE PERSONNEL ONLY</h2>
+                        <div class="form-group">
+                            <label>Required Documents: <span class="required">*</span></label>
+                            <div class="options docs-grid">
+                                <label><input type="checkbox" name="doc_psa" required> PSA Birth Certificate <span class="required">*</span></label>
+                                <label><input type="checkbox" name="doc_card" required> Card (Form 138)/SF9 <span class="required">*</span></label>
+                                <label><input type="checkbox" name="doc_good_moral" required> Certificate of Good Moral <span class="required">*</span></label>
+                                <label><input type="checkbox" name="doc_pic"> 2pcs 2x2 Picture</label>
+                                <label><input type="checkbox" name="doc_137"> Form 137/SF10</label>
+                                <label><input type="checkbox" name="doc_affidavit"> Affidavit (for irregular students)</label>
+                                <label><input type="checkbox" name="doc_qva"> QVA Certificate (for grade 11)</label>
+                                <label><input type="checkbox" name="doc_ecdc"> ECDC</label>
+                            </div>
                         </div>
                         <div class="form-group">
-                            <label for="gradeLevel">Grade Level <span class="required">*</span></label>
-                            <select id="gradeLevel" name="gradeLevel" required>
-                                <option value="">Select Grade Level</option>
-                                <!-- Options will be populated by JavaScript based on Education Level -->
-                            </select>
+                            <label for="date_of_enrollment">Date of Enrollment:</label>
+                            <input type="date" id="date_of_enrollment" name="date_of_enrollment">
                         </div>
                         <div class="form-group">
                             <label for="section">Section <span class="required">*</span></label>
-                            <input type="text" id="section" name="section" required>
+                            <select id="section" name="section" required aria-required="true">
+                                <option value="">Select Section</option>
+                                <!-- sections will be populated based on selected grade -->
+                            </select>
                         </div>
                         <div class="form-group">
                             <label for="academicYear">Academic Year <span class="required">*</span></label>
-                            <input type="text" id="academicYear" name="academicYear" required value="2025-2026">
+                            <input type="text" id="academicYear" name="academicYear" required placeholder="e.g., 2025-2026">
                         </div>
-                    </div>
-
-                    <div class="form-section">
-                        <h2>Contact Information</h2>
                         <div class="form-group">
-                            <label for="email">Email</label>
-                            <input type="email" id="email" name="email">
+                            <label>School Registrar</label>
+                            <div style="height:36px;border-bottom:1px solid #333;width:50%;"></div>
                         </div>
-                        <!-- Removed parent's/guardian's contact fields per request -->
                     </div>
 
+                    <!-- Print-only footer with page numbers -->
                     <div class="form-section">
                         <h2>Additional Information</h2>
                         <div class="form-group">
                             <label for="remarks">Remarks</label>
-                            <textarea id="remarks" name="remarks" rows="3"></textarea>
+                            <textarea id="remarks" name="remarks" rows="3" placeholder="Optional notes"></textarea>
+                        </div>
+                    </div>
+                    <div class="print-footer">
+                        <div class="page-number">
+                            Page <span class="current-page"></span> of <span class="total-pages"></span>
+                        </div>
+                        <div class="print-date">
+                            Printed on: <span class="date-printed"></span>
                         </div>
                     </div>
 
                     <div class="form-actions">
                         <button type="reset" class="btn btn-secondary">Clear Form</button>
                         <button type="submit" class="btn btn-primary">Enroll Student</button>
+                        <button type="button" class="btn btn-secondary" id="printBtn">Print / Save as PDF</button>
                     </div>
                 </form>
                 <div class="import-section" style="margin-top:20px;">
@@ -229,17 +404,323 @@
     <script src="/js/admin-enrollment-validation.js"></script>
     <script src="/js/admin-nav.js"></script>
     <script src="/js/admin-enrollment-import.js"></script>
+    
+    <!-- Print handling script: hide empty fields, try to fit into 2 pages, and add sign-off -->
     <script>
-        // Function to populate grade levels based on education level
+        (function(){
+            const form = document.getElementById('enrollmentForm');
+            let hiddenNodes = [];
+            let dynamicStyle;
+            let originalZoom = '';
+
+            function isInputAnswered(el){
+                if(!el) return false;
+                const type = el.type ? el.type.toLowerCase() : '';
+                if(type === 'checkbox' || type === 'radio') return el.checked;
+                if(el.tagName === 'SELECT') return el.value !== '';
+                return (el.value || '').toString().trim() !== '';
+            }
+
+            function hideEmptyFields(){
+                hiddenNodes = [];
+                // hide empty inputs and their labels
+                const groups = form.querySelectorAll('.form-group');
+                groups.forEach(g => {
+                    // find inputs/selects/textarea inside this group
+                    const controls = Array.from(g.querySelectorAll('input,select,textarea'));
+                    if(controls.length === 0) return; // nothing to evaluate
+
+                    // for multiple controls (name grid), treat group as answered if any control answered
+                    const anyAnswered = controls.some(isInputAnswered);
+                    if(!anyAnswered){
+                        // hide the whole group
+                        g.style.display = 'none';
+                        hiddenNodes.push(g);
+                    } else {
+                        // hide only empty controls inside this group (to avoid long blank inputs)
+                        controls.forEach(c => {
+                            if(!isInputAnswered(c)){
+                                // collapse the input element's container if present
+                                const wrapper = c.closest('div') || c;
+                                wrapper.style.display = 'none';
+                                hiddenNodes.push(wrapper);
+                            }
+                        });
+                    }
+                });
+
+                // Documents: show only checked documents
+                const docs = form.querySelectorAll('.docs-grid label');
+                docs.forEach(l => {
+                    const cb = l.querySelector('input[type="checkbox"]');
+                    if(cb && !cb.checked){
+                        l.style.display = 'none';
+                        hiddenNodes.push(l);
+                    }
+                });
+            }
+
+            function restoreHiddenFields(){
+                hiddenNodes.forEach(n => { try{ n.style.display = ''; }catch(e){} });
+                hiddenNodes = [];
+            }
+
+            // Sign-off insertion removed per request
+
+            // Replace filled inputs with compact text spans to save vertical space
+            function replaceInputsWithText(){
+                window._printReplacements = window._printReplacements || [];
+                const controls = form.querySelectorAll('input, select, textarea');
+                controls.forEach(c => {
+                    // skip checkboxes/radios (we handle them separately)
+                    const type = (c.type || '').toLowerCase();
+                    if(type === 'checkbox' || type === 'radio') return;
+                    if(!isInputAnswered(c)) return;
+
+                    // create span with the value
+                    const span = document.createElement('span');
+                    span.className = 'print-value';
+                    span.textContent = c.value;
+                    span.style.display = 'inline-block';
+                    span.style.padding = '0';
+                    span.style.margin = '0';
+                    span.style.border = 'none';
+                    span.style.fontSize = '10pt';
+                    span.style.lineHeight = '1.1';
+
+                    // store original for restore
+                    window._printReplacements.push({orig: c, repl: span, parent: c.parentNode});
+                    try{ c.parentNode.replaceChild(span, c); }catch(e){}
+                });
+
+                // handle radios: show selected label text and remove others
+                const radioNames = new Set();
+                const radios = form.querySelectorAll('input[type="radio"]');
+                radios.forEach(r => { if(r.name) radioNames.add(r.name); });
+                radioNames.forEach(name => {
+                    const checked = form.querySelector('input[type="radio"][name="'+name+'"]:checked');
+                    if(checked){
+                        // find closest label text
+                        const label = checked.closest('label') ? checked.closest('label').textContent.trim() : checked.value;
+                        const span = document.createElement('span');
+                        span.className = 'print-value';
+                        span.textContent = label;
+                        span.style.fontSize = '10pt';
+                        // replace the first radio's container with span and remove others
+                        const container = checked.closest('.radio-group') || checked.closest('label') || checked.parentNode;
+                        if(container){
+                            window._printReplacements.push({orig: container.cloneNode(true), repl: span, parent: container.parentNode});
+                            try{ container.parentNode.replaceChild(span, container); }catch(e){}
+                        }
+                    } else {
+                        // none selected, leave radios hidden via hideEmptyFields
+                    }
+                });
+            }
+
+            function restoreReplacements(){
+                if(!window._printReplacements) return;
+                window._printReplacements.reverse().forEach(pair => {
+                    try{ if(pair.repl && pair.parent) pair.parent.replaceChild(pair.orig, pair.repl); }catch(e){}
+                });
+                window._printReplacements = [];
+            }
+
+            // Summarize checked documents into a compact list
+            function summarizeCheckedDocs(){
+                const docsGrid = form.querySelector('.docs-grid');
+                if(!docsGrid) return null;
+                const checked = [];
+                docsGrid.querySelectorAll('label').forEach(l => {
+                    const cb = l.querySelector('input[type="checkbox"]');
+                    if(cb && cb.checked){
+                        // take label text without the input
+                        const text = l.textContent.replace('\n',' ').trim();
+                        checked.push(text);
+                    }
+                });
+                if(checked.length === 0) return null;
+                const summary = document.createElement('div');
+                summary.className = 'checked-docs-summary';
+                summary.style.fontSize = '10pt';
+                summary.style.margin = '6px 0';
+                summary.textContent = 'Submitted Documents: ' + checked.join('; ');
+                // hide original docs grid
+                docsGrid.style.display = 'none';
+                hiddenNodes.push(docsGrid);
+                docsGrid.parentNode.insertBefore(summary, docsGrid);
+                hiddenNodes.push(summary); // treat summary for removal later
+                return summary;
+            }
+
+            // Sign-off removal helper removed (no-op)
+
+            function estimatePages(){
+                // Approximate printable page height in px at 96dpi for A4: 1122px
+                // subtract small margin area to be safe
+                const pagePx = 1122 - 120; // conservative
+                const totalH = form.scrollHeight;
+                const pages = Math.ceil(totalH / pagePx);
+                return pages;
+            }
+
+            function scaleToTwoPages(){
+                // store original zoom
+                originalZoom = document.body.style.zoom || '';
+                const maxPages = 2;
+                let pages = estimatePages();
+                let attempts = 0;
+                while(pages > maxPages && attempts < 8){
+                    // reduce zoom a bit
+                    const current = parseFloat(document.body.style.zoom) || 1;
+                    const newZoom = Math.max(0.6, current - 0.08);
+                    document.body.style.zoom = newZoom;
+                    pages = estimatePages();
+                    attempts++;
+                }
+                // if still too many pages, as a fallback reduce font-size in form
+                if(pages > maxPages){
+                    const cur = window.getComputedStyle(form).fontSize;
+                    const fs = parseFloat(cur) || 12;
+                    form.style.fontSize = (fs * 0.88) + 'px';
+                }
+            }
+
+            function restoreScale(){
+                document.body.style.zoom = originalZoom;
+                form.style.fontSize = '';
+            }
+
+            function beforePrintHandler(){
+                // update print date
+                const now = new Date();
+                const options = { year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' };
+                const dp = document.querySelector('.date-printed');
+                if(dp) dp.textContent = now.toLocaleDateString('en-US', options);
+
+                hideEmptyFields();
+                // replace inputs with compact text to save space
+                replaceInputsWithText();
+                // summarize checked documents into a compact line
+                summarizeCheckedDocs();
+                // try to make fit into one page
+                scaleToOnePage();
+            }
+
+            function afterPrintHandler(){
+                restoreHiddenFields();
+                restoreReplacements();
+                restoreScale();
+            }
+
+            // more aggressive scaling aiming for 1 page
+            function scaleToOnePage(){
+                originalZoom = document.body.style.zoom || '';
+                const targetPages = 1;
+
+                // compute approximate printable height for A4 in px at 96dpi
+                const pagePx = 1122 - 120; // conservative page height
+                const totalH = form.scrollHeight;
+
+                // compute ideal zoom ratio
+                const idealZoom = (pagePx * targetPages) / totalH;
+                // clamp zoom between 0.4 and 1
+                const zoom = Math.max(0.38, Math.min(1, idealZoom));
+                document.body.style.zoom = zoom;
+
+                // re-evaluate pages, if still > target, reduce font as fallback
+                let pages = estimatePages();
+                if(pages > targetPages){
+                    const cur = window.getComputedStyle(form).fontSize;
+                    const fs = parseFloat(cur) || 12;
+                    const minFs = 7.5; // conservative lower bound
+                    let newFs = fs;
+                    while(pages > targetPages && newFs > minFs){
+                        newFs = Math.max(minFs, newFs - 0.6);
+                        form.style.fontSize = newFs + 'px';
+                        pages = estimatePages();
+                    }
+                }
+            }
+
+            // Manage print events reliably across browsers
+            let printActive = false;
+            let printCancelledTimer = null;
+
+            function handleBeforePrintOnce(){
+                if(printActive) return; // already prepared
+                printActive = true;
+                beforePrintHandler();
+            }
+
+            function handleAfterPrintOnce(){
+                // afterprint may fire even when dialog is still open in some browsers; delay restore slightly
+                setTimeout(() => {
+                    try{ afterPrintHandler(); } finally { printActive = false; }
+                }, 60);
+            }
+
+            window.addEventListener('beforeprint', handleBeforePrintOnce);
+            window.addEventListener('afterprint', handleAfterPrintOnce);
+
+            // Some browsers (notably Chrome) do not reliably fire afterprint when the print dialog is cancelled.
+            // Use a focus-based fallback: when print is triggered, wait for window to regain focus and then restore.
+            function attachFocusFallback(){
+                // Clear any previous handler
+                window.removeEventListener('focus', focusHandler);
+                window.addEventListener('focus', focusHandler);
+            }
+
+            function focusHandler(){
+                // If we were in a print flow, assume print dialog closed (either printed or cancelled)
+                if(printActive){
+                    // small delay to allow browser to finish any late afterprint firing
+                    clearTimeout(printCancelledTimer);
+                    printCancelledTimer = setTimeout(() => {
+                        try{ afterPrintHandler(); } finally { printActive = false; }
+                    }, 120);
+                }
+            }
+
+            // Attach the print button handler (no inline onclick to avoid double-trigger)
+            const printBtn = document.getElementById('printBtn');
+            if(printBtn){
+                printBtn.addEventListener('click', function(e){
+                    // Prepare DOM for print
+                    handleBeforePrintOnce();
+
+                    // Add focus fallback to detect cancel/close
+                    attachFocusFallback();
+
+                    // Use a tiny timeout to let DOM updates apply, then open print dialog
+                    setTimeout(() => {
+                        try{
+                            window.print();
+                        } catch(err) {
+                            // restore if print throws
+                            afterPrintHandler();
+                            printActive = false;
+                        }
+                    }, 80);
+                });
+            }
+        })();
+    </script>
+    <script>
+        // Function to populate grade levels based on education level (radio inputs)
         function updateGradeLevels() {
-            const educationLevel = document.getElementById('educationLevel').value;
             const gradeLevelSelect = document.getElementById('gradeLevel');
+            if(!gradeLevelSelect) return;
             gradeLevelSelect.innerHTML = '<option value="">Select Grade Level</option>';
+
+            // find checked educationLevel radio
+            const checked = document.querySelector('input[name="educationLevel"]:checked');
+            const educationLevel = checked ? checked.value : '';
 
             let levels = [];
             switch(educationLevel) {
                 case 'Preschool':
-                    levels = ['Nursery', 'Kinder 1', 'Kinder 2'];
+                    levels = ['Nursery', 'Kinder 1', 'Kinder 2', 'Preparatory'];
                     break;
                 case 'Elementary':
                     levels = ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6'];
@@ -250,6 +731,8 @@
                 case 'Senior High School':
                     levels = ['Grade 11', 'Grade 12'];
                     break;
+                default:
+                    levels = [];
             }
 
             levels.forEach(level => {
@@ -260,8 +743,13 @@
             });
         }
 
-        // Add event listener for education level changes
-        document.getElementById('educationLevel').addEventListener('change', updateGradeLevels);
+        // Attach listeners to educationLevel radios
+        document.addEventListener('DOMContentLoaded', () => {
+            const radios = document.querySelectorAll('input[name="educationLevel"]');
+            radios.forEach(r => r.addEventListener('change', updateGradeLevels));
+            // populate on load if one is already selected
+            updateGradeLevels();
+        });
 
         // Avatar Initialization
         document.addEventListener('DOMContentLoaded', () => {

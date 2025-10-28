@@ -291,6 +291,10 @@
                 termSelect.innerHTML = terms.map(term => 
                     `<option value="${term.id}">${term.name}</option>`
                 ).join('');
+                // Ensure a term is selected (default to first)
+                if (terms.length) {
+                    termSelect.value = terms[0].id;
+                }
             } catch (error) {
                 console.error('Error loading terms:', error);
             }

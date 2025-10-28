@@ -1,0 +1,125 @@
+.enrollment-stats {
+    margin: 20px 0;
+    padding: 20px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.education-level {
+    margin-bottom: 24px;
+}
+
+.education-level-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e0f2e9;
+}
+
+.education-level-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #016815;
+}
+
+.education-level-summary {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.grade-sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+}
+
+.grade-section-card {
+    background: #f8fdf9;
+    border: 1px solid #e0f2e9;
+    border-radius: 6px;
+    padding: 16px;
+}
+
+.grade-section-header {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 12px;
+}
+
+.grade-section-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    font-size: 0.9rem;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.stat-label {
+    color: #666;
+}
+
+.stat-value {
+    font-weight: 500;
+    color: #016815;
+}
+
+.teacher-info {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e0f2e9;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+}
+
+.teacher-info i {
+    color: #016815;
+}
+
+.teacher-name {
+    font-weight: 500;
+    color: #333;
+}
+
+.teacher-specialization {
+    color: #666;
+    font-size: 0.85rem;
+    font-style: italic;
+    margin-left: 4px;
+}
+
+.no-teacher {
+    color: #888;
+    font-style: italic;
+}
+
+/* Gender icons */
+.male-icon, .female-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    margin-right: 4px;
+    font-size: 0.8rem;
+}
+
+.male-icon {
+    background-color: #e3f2fd;
+    color: #1976d2;
+}
+
+.female-icon {
+    background-color: #fce4ec;
+    color: #c2185b;
+}

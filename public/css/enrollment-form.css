@@ -1,0 +1,31 @@
+/* Improved standalone enrollment form styling */
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#f3f7f4; padding:28px; color:#183622 }
+.paper { max-width:980px; margin:0 auto; background:#fff; padding:22px 28px; box-shadow:0 8px 20px rgba(1,104,21,0.06); border:1px solid #ebf3ec; border-radius:8px }
+.header { text-align:center; border-bottom:3px solid #eef7ef; padding-bottom:10px; margin-bottom:14px }
+.header h1 { margin:6px 0; font-size:20px; letter-spacing:1px; color:#014f2b }
+.header .sub { font-size:12px; color:#4b6a5a }
+.form h2 { font-size:14px; margin:12px 0; background:#fbfdfb; padding:8px 10px; border:1px solid #eef7ef; color:#1c5438 }
+.row { display:block; margin-bottom:12px }
+.row label { display:block; font-weight:600; font-size:13px; margin-bottom:6px; color:#1f4d36 }
+.options label { margin-right:14px; font-weight:500 }
+/* required/optional markers */
+.required { color:#c62828; margin-left:6px; font-weight:700 }
+.optional { color:#6b6f6b; font-weight:500; font-size:12px; margin-left:6px }
+.field-note { font-size:13px; color:#4b5e50; margin-bottom:8px }
+.small-note { font-size:12px; color:#6b6f6b; margin-top:4px }
+.row input[aria-required="true"] { border-color:#bfe6c9 }
+.row input[aria-required="false"] { opacity:0.98 }
+.name-grid .grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px }
+.name-grid input, .small-grid input, .col input, .row input[type='text'], input[type='tel'], input[type='email'], input[type='date'] { width:100%; padding:10px 12px; border:1px solid #d7e6df; border-radius:6px; box-sizing:border-box }
+.small-grid { display:grid; grid-template-columns: 1fr 1fr 140px; gap:10px; align-items:end }
+.two-cols { display:grid; grid-template-columns: 1fr 1fr; gap:18px }
+.col label { margin-top:6px }
+.signature .sig-box { height:60px; border:1px dashed #c7d7cc; background:linear-gradient(#fff,#fafaf9); display:flex; align-items:center; justify-content:center; color:#6b7b6f; border-radius:4px }
+.actions { display:flex; gap:12px; justify-content:flex-end; margin-top:14px }
+button { padding:9px 16px; border-radius:6px; border:none; background:#016815; color:#fff; cursor:pointer; font-weight:600 }
+button[type='button'] { background:#2e8b57 }
+/* checkbox styling */
+.options input[type="checkbox"], .docs-grid input[type="checkbox"] { appearance:none; -webkit-appearance:none; width:18px; height:18px; border-radius:4px; border:1px solid #cfe6d8; background:#fff; display:inline-block; vertical-align:middle; margin-right:8px; position:relative }
+.options input[type="checkbox"]:checked, .docs-grid input[type="checkbox"]:checked { background:#016815; border-color:#016815 }
+.options input[type="checkbox"]:checked::after, .docs-grid input[type="checkbox"]:checked::after { content:'\2713'; color:#fff; font-size:12px; position:absolute; left:3px; top:0 }
+@media print { body { background:#fff } .paper { box-shadow:none; border:none } button { display:none } }

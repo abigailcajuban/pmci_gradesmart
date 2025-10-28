@@ -162,3 +162,191 @@
 .logout-btn:hover {
     background-color: #c82333;
 }
+
+/* Header avatar/dropdown (shared canonical styles) */
+.user-profile.dropdown {
+    position: relative;
+    margin-left: auto;
+}
+
+.avatar-wrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    padding: 6px;
+    border-radius: 50px;
+    transition: background-color 0.2s;
+}
+
+.avatar-wrapper:hover {
+    background-color: rgba(1, 104, 21, 0.06);
+}
+
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    background-color: #016815;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0 8px 0 0;
+    flex-shrink: 0;
+    border: 2px solid #ffffff;
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    background: #fff;
+    min-width: 220px;
+    max-width: calc(100vw - 32px);
+    white-space: normal;
+    word-wrap: break-word;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(1,104,21,0.15);
+    padding: 8px 0;
+    z-index: 2200;
+    border: 1px solid #e0f2e9;
+    font-size: 0.95rem;
+}
+
+.dropdown-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    color: #222;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    margin: 0 4px;
+    border-radius: 8px;
+}
+
+.dropdown-menu .dropdown-item:hover {
+    background-color: #e0f2e9;
+    color: #016815;
+}
+
+.dropdown-icon {
+    margin-right: 12px;
+    color: #016815;
+    width: 16px;
+    transition: transform 0.2s;
+}
+
+.chevron {
+    color: #016815;
+    font-size: 14px;
+    transition: transform 0.2s;
+}
+
+.avatar-wrapper[aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+}
+
+/* Utility to show dropdown (used by JS) */
+.dropdown-menu.show {
+    display: block;
+}
+
+/* Strongly-scoped overrides for header dropdown to ensure consistency across teacher pages */
+.dashboard-header .user-profile.dropdown {
+    position: relative;
+}
+
+.dashboard-header .user-profile.dropdown .avatar-wrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 50px;
+    transition: background-color 0.2s;
+    background: transparent;
+}
+
+.dashboard-header .user-profile.dropdown .avatar-wrapper:hover {
+    background-color: rgba(1,104,21,0.06);
+}
+
+.dashboard-header .user-profile.dropdown .dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    background: #ffffff;
+    min-width: 220px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(1,104,21,0.15);
+    padding: 8px 0;
+    z-index: 2200;
+    border: 1px solid #e0f2e9;
+    font-size: 0.95rem;
+}
+
+.dashboard-header .user-profile.dropdown .dropdown-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    color: #222;
+    text-decoration: none;
+    transition: background-color 0.18s ease, color 0.18s ease;
+    margin: 0 6px;
+    border-radius: 8px;
+}
+
+.dashboard-header .user-profile.dropdown .dropdown-item:hover {
+    background-color: #e0f2e9;
+    color: #016815;
+}
+
+.dashboard-header .user-profile.dropdown .dropdown-icon {
+    margin-right: 12px;
+    color: #016815;
+    width: 16px;
+}
+
+.dashboard-header .user-profile.dropdown .chevron {
+    color: #016815;
+}
+
+/* Final strong overrides to ensure all header dropdowns look identical to main dashboard */
+.dashboard-header .user-profile.dropdown #dropdownMenu,
+.dashboard-header .user-profile.dropdown .dropdown-menu {
+    background: #ffffff !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(1,104,21,0.15) !important;
+    padding: 8px 0 !important;
+    border: 1px solid #e0f2e9 !important;
+    min-width: 220px !important;
+    font-size: 0.95rem !important;
+    z-index: 9999 !important;
+}
+
+.dashboard-header .user-profile.dropdown #dropdownMenu .dropdown-item,
+.dashboard-header .user-profile.dropdown .dropdown-item {
+    padding: 10px 16px !important;
+    color: #222 !important;
+    margin: 0 6px !important;
+    border-radius: 8px !important;
+}
+
+.dashboard-header .user-profile.dropdown #dropdownMenu .dropdown-item:hover,
+.dashboard-header .user-profile.dropdown .dropdown-item:hover {
+    background-color: #e0f2e9 !important;
+    color: #016815 !important;
+}
+
+.dashboard-header .user-profile.dropdown #dropdownMenu .dropdown-icon,
+.dashboard-header .user-profile.dropdown .dropdown-icon {
+    color: #016815 !important;
+    margin-right: 12px !important;
+}

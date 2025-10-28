@@ -7,6 +7,7 @@ const User = require('../models/User');
 const Student = require('../models/Student');
 const Teacher = require('../models/Teacher');
 const Admin = require('../models/Admin');
+const gradeSubjects = require('../utils/gradeSubjects');
 
 // Debug: ensure this router file is loaded
 console.log('adminUserRoutes module loaded');
@@ -47,7 +48,7 @@ router.get('/', authenticate, authorize(['admin']), async (req, res) => {
 // Create new user
 router.post('/', authenticate, authorize(['admin']), async (req, res) => {
     try {
-        const { name, email, password, role } = req.body;
+    const { name, email, password, role } = req.body;
 
         // Validate input
         if (!name || !email || !password || !role) {
@@ -88,7 +89,7 @@ router.post('/', authenticate, authorize(['admin']), async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create user in transaction
+        // Create user and role-specific records in a transaction
         const result = await sequelize.transaction(async (t) => {
             // Create base user
             const user = await User.create({
@@ -99,30 +100,75 @@ router.post('/', authenticate, authorize(['admin']), async (req, res) => {
                 role
             }, { transaction: t });
 
-            // Only create role-specific records when we have the required data.
-            // The Student and Teacher models have many required fields and creating
-            // them here with incomplete data causes validation errors. Instead,
-            // we create an Admin record for admin users (it requires only userId)
-            // and skip creating Student/Teacher rows — those should be created
-            // through the enrollment workflow or a dedicated form.
+            // Admin record is simple
             if (role === 'admin') {
-                await Admin.create({
-                    userId: user.id
+                await Admin.create({ userId: user.id }, { transaction: t });
+            }
+
+            // When creating a teacher from admin UI, accept grade/section and
+            // automatically assign subjects based on grade level. We expect
+            // the admin UI to send `gradeLevel` and `section` in the request body.
+            if (role === 'teacher') {
+                const { gradeLevel, section } = req.body;
+
+                if (!gradeLevel || !section) {
+                    throw new Error('gradeLevel and section are required for teacher users');
+                }
+
+                // Derive firstName / lastName from provided name
+                let firstName = '';
+                let lastName = '';
+                if (name) {
+                    const parts = name.trim().split(/\s+/);
+                    firstName = parts[0] || '';
+                    lastName = parts.length > 1 ? parts.slice(1).join(' ') : '';
+                } else {
+                    // fallback to email local part if name not provided
+                    const local = email.split('@')[0];
+                    firstName = local;
+                    lastName = '';
+                }
+
+                // Lookup subjects for the grade level. The mapping file uses keys
+                // like "Grade 11-GAS". Allow some flexibility by normalizing common
+                // inputs (e.g., 'Grade 11 - GAS' -> 'Grade 11-GAS').
+                const normalizeGradeKey = (g) => g ? g.replace(/\s*[-–—]\s*/g, '-').replace(/\s+/g, ' ').trim() : g;
+                const normalized = normalizeGradeKey(gradeLevel);
+
+                let subjects = gradeSubjects[normalized] || gradeSubjects[gradeLevel];
+
+                // If still not found, attempt simple alternatives (e.g., 'Grade 11-GAS')
+                if (!subjects && /Grade\s*11/i.test(gradeLevel)) {
+                    if (/ABM/i.test(gradeLevel)) subjects = gradeSubjects['Grade 11-ABM'];
+                    else subjects = gradeSubjects['Grade 11-GAS'];
+                }
+                if (!subjects && /Grade\s*12/i.test(gradeLevel)) {
+                    if (/ABM/i.test(gradeLevel)) subjects = gradeSubjects['Grade 12-ABM'];
+                    else subjects = gradeSubjects['Grade 12-GAS'];
+                }
+
+                // Fallback to an empty array if not found
+                subjects = subjects || [];
+
+                // Store subjects as comma-separated string in Teacher.subject to
+                // avoid schema changes. This keeps downstream code unchanged.
+                const subjectCsv = subjects.join(', ');
+
+                await Teacher.create({
+                    userId: user.id,
+                    firstName,
+                    lastName,
+                    email,
+                    subject: subjectCsv || 'Homeroom',
+                    assigned_grade: gradeLevel,
+                    assigned_section: section
                 }, { transaction: t });
             }
 
             return user;
         });
 
-        res.status(201).json({
-            message: 'User created successfully',
-            user: {
-                id: result.id,
-                name: result.name,
-                email: result.email,
-                role: result.role
-            }
-        });
+        res.status(201).json({ message: 'User created successfully', user: { id: result.id, name: result.name, email: result.email, role: result.role } });
 
     } catch (error) {
         console.error('Error creating user:', {

@@ -3,6 +3,7 @@ const router = express.Router();
 const path = require('path');
 const bcrypt = require('bcryptjs');
 const sequelize = require('../config/database');
+const { Op } = require('sequelize');
 
 function generateRandomString(len = 10) {
     const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -17,6 +18,11 @@ const Teacher = require('../models/Teacher');
 const Student = require('../models/Student');
 const Request = require('../models/Request');
 const Announcement = require('../models/Announcement');
+const GradeSubject = require('../models/GradeSubject');
+const Subject = require('../models/Subject');
+const Academic = require('../models/Academic');
+const { sendPasswordResetEmail } = require('../utils/emailService');
+const { randomBytes } = require('crypto');
 
 // Import user routes
 const userRoutes = require('./api/users');
@@ -95,19 +101,35 @@ router.post('/enrollment', authenticate, authorize(['admin']), async (req, res) 
                 const existing = await User.findOne({ where: { email: req.body.email }, transaction: t });
                 if (existing) {
                     console.log('Found existing user for email; linking student to existing user id=', existing.id);
+                    // Generate a reset token for existing user so they can create/reset their password
+                    const resetToken = randomBytes(32).toString('hex');
+                    const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 hour
+                    await existing.update({ resetToken, resetTokenExpiry }, { transaction: t });
                     createdUser = existing;
                 } else {
-                    const sanitize = (s) => (s || '').toString().toLowerCase().replace(/[^a-z0-9_]/g, '');
-                    const base = (sanitize(req.body.firstName) + '.' + sanitize(req.body.lastName)).replace(/\.+/g, '.');
-                    let usernameCandidate = base || (`user${Date.now()}`);
 
-                    // ensure uniqueness within transaction
+                    // Generate a username that complies with User model validation:
+                    // - only [a-z0-9_] allowed
+                    // - length between 3 and 30
+                    const sanitize = (s) => (s || '').toString().toLowerCase().replace(/[^a-z0-9]/g, '');
+                    // join with underscore and trim duplicated/edge underscores
+                    let base = (sanitize(req.body.firstName) + '_' + sanitize(req.body.lastName)).replace(/_+/g, '_').replace(/^_|_$/g, '');
+                    if (!base) base = `user${Date.now()}`;
+
+                    // ensure base has minimum length; if not, append digits
+                    if (base.length < 3) base = (base + Math.floor(100 + Math.random() * 900)).slice(0, 30);
+
+                    let usernameCandidate = base;
+                    // ensure uniqueness within transaction by appending numeric suffix if needed
                     let suffix = 0;
                     while (await User.findOne({ where: { username: usernameCandidate }, transaction: t })) {
                         suffix += 1;
-                        usernameCandidate = `${base}${suffix}`;
+                        // keep within 30 chars
+                        usernameCandidate = (base + suffix).slice(0, 30);
                     }
 
+                    // Create a random password hash to satisfy the non-nullable password field.
+                    // We will also generate a reset token so the student can create their own password.
                     plainPassword = generateRandomString(10);
                     const hashed = await bcrypt.hash(plainPassword, 10);
                     const fullName = [req.body.firstName, req.body.middleName, req.body.lastName].filter(Boolean).join(' ');
@@ -119,6 +141,12 @@ router.post('/enrollment', authenticate, authorize(['admin']), async (req, res) 
                         password: hashed,
                         role: 'student'
                     }, { transaction: t });
+
+                    // Generate a reset token so the student can set their own password.
+                    const resetToken = randomBytes(32).toString('hex');
+                    const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 hour
+
+                    await createdUser.update({ resetToken, resetTokenExpiry }, { transaction: t });
                 }
             }
 
@@ -130,16 +158,34 @@ router.post('/enrollment', authenticate, authorize(['admin']), async (req, res) 
 
             await t.commit();
 
+            // After commit, send a password-creation (reset) email if we created a user record.
+            if (createdUser && createdUser.email) {
+                try {
+                    // Reload user to ensure resetToken is available (it was set within the transaction).
+                    const refreshedUser = await User.findByPk(createdUser.id);
+                    if (refreshedUser && refreshedUser.resetToken) {
+                        const baseUrl = `http://localhost:${process.env.PORT || 3000}`;
+                        const resetLink = `${baseUrl}/reset-password.html?token=${refreshedUser.resetToken}`;
+                        const emailSent = await sendPasswordResetEmail(refreshedUser.email, resetLink, refreshedUser.username);
+                        if (!emailSent) console.error('Failed to send enrollment password link to:', refreshedUser.email);
+                    } else {
+                        console.error('No reset token found for created user id=', createdUser.id);
+                    }
+                } catch (emailErr) {
+                    console.error('Error sending enrollment email:', emailErr);
+                }
+            }
+
             // If the client expects HTML (form submit), redirect back to students page
             if (req.headers.accept && req.headers.accept.includes('text/html')) {
                 return res.redirect('/admin/students');
             }
 
-            // Otherwise respond with JSON; include credentials only for API callers (admin)
+            // Otherwise respond with JSON; include created user metadata but do NOT expose generated passwords.
             const resp = { message: 'Student enrolled successfully', student: newStudent };
             if (createdUser) {
                 resp.user = { id: createdUser.id, username: createdUser.username, email: createdUser.email };
-                resp.generatedPassword = plainPassword;
+                resp.note = 'A password creation link has been sent to the student email if available.';
             }
             return res.status(201).json(resp);
         } catch (innerErr) {
@@ -318,6 +364,74 @@ router.get('/academic', authenticate, authorize(['admin']), (req, res) => {
     });
 });
 
+// Bulk assign subjects endpoint (admin)
+router.post('/api/admin/assign-subjects', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+        const { gradeKey, schoolYear } = req.body;
+        if (!gradeKey || !schoolYear) return res.status(400).json({ error: 'gradeKey and schoolYear are required' });
+
+        // Find mapping
+        const mappings = await GradeSubject.findAll({ where: { grade_key: gradeKey }, include: [{ model: Subject, as: 'subject' }] });
+        if (!mappings || mappings.length === 0) return res.status(404).json({ error: 'No mapping found for gradeKey' });
+
+        // Find students matching the gradeKey (grade_level equal to gradeKey or gradeKey prefix)
+        const students = await Student.findAll({ where: { grade_level: gradeKey } });
+        if (!students || students.length === 0) return res.status(404).json({ error: 'No students found for the provided gradeKey' });
+
+        // Build list of candidate inserts but avoid duplicates
+        const candidatePairs = [];
+        students.forEach(s => {
+            mappings.forEach(m => {
+                candidatePairs.push({ studentId: s.id, subject: m.subject.name });
+            });
+        });
+
+        // Query existing Academic rows for these students and schoolYear
+        const studentIds = students.map(s => s.id);
+        const existing = await Academic.findAll({ where: { studentId: studentIds, schoolYear } });
+        const existingSet = new Set(existing.map(e => `${e.studentId}||${e.subject}`));
+
+        const toInsert = [];
+        candidatePairs.forEach(p => {
+            const key = `${p.studentId}||${p.subject}`;
+            if (!existingSet.has(key)) {
+                toInsert.push({ studentId: p.studentId, subject: p.subject, grade: '', schoolYear, createdAt: new Date(), updatedAt: new Date() });
+                existingSet.add(key); // prevent duplicates within this run
+            }
+        });
+
+        if (toInsert.length) await Academic.bulkCreate(toInsert);
+        res.json({ message: `Inserted ${toInsert.length} new subject records; skipped ${candidatePairs.length - toInsert.length} duplicates across ${students.length} students` });
+    } catch (err) {
+        console.error('Error in bulk assign subjects:', err);
+        res.status(500).json({ error: 'Failed to assign subjects', details: err.message });
+    }
+});
+
+// Return all grade keys and their mapped subjects for admin UI
+router.get('/api/admin/grade-keys', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+        const mappings = await GradeSubject.findAll({ include: [{ model: Subject, as: 'subject' }] });
+        // Group by grade_key
+        const map = {};
+        mappings.forEach(m => {
+            const key = m.grade_key;
+            map[key] = map[key] || [];
+            if (m.subject && m.subject.name) map[key].push(m.subject.name);
+        });
+        res.json(map);
+    } catch (err) {
+        console.error('Error fetching grade keys:', err);
+        res.status(500).json({ error: 'Failed to fetch grade keys' });
+    }
+});
+
+// Admin page to trigger bulk assignment
+router.get('/assign-subjects', authenticate, authorize(['admin']), (req, res) => {
+    const filePath = path.join(__dirname, '..', 'views', 'dashboard', 'admin', 'assign-subjects.html');
+    res.sendFile(filePath);
+});
+
 // API Routes
 
 // Dashboard Data
@@ -337,6 +451,77 @@ router.get('/api/dashboard-stats', authenticate, authorize(['admin']), async (re
     } catch (err) {
         console.error('Error fetching dashboard stats:', err);
         res.status(500).json({ error: 'Failed to fetch dashboard statistics' });
+    }
+});
+
+// Admin: Students API (for admin UI)
+router.get('/api/admin/students/stats', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+        const total = await Student.count();
+        const active = await Student.count({ where: { enrollment_status: 'Enrolled' } });
+        // new enrollees in the last 30 days
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        const newEnrollees = await Student.count({ where: { createdAt: { [Op.gte]: thirtyDaysAgo } } });
+
+        res.json({ total, active, newEnrollees });
+    } catch (err) {
+        console.error('Error fetching admin student stats:', err);
+        res.status(500).json({ error: 'Failed to fetch student statistics' });
+    }
+});
+
+// List students with optional filters
+router.get('/api/admin/students', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+        const { educationLevel, gradeLevel, section } = req.query;
+        const where = {};
+        if (educationLevel) where.education_level = educationLevel;
+        if (gradeLevel) where.grade_level = gradeLevel;
+        if (section) where.section = section;
+
+        const students = await Student.findAll({ where, order: [['grade_level', 'ASC'], ['section', 'ASC'], ['last_name', 'ASC']] });
+        res.json(students);
+    } catch (err) {
+        console.error('Error fetching admin students list:', err);
+        res.status(500).json({ error: 'Failed to fetch students' });
+    }
+});
+
+// Get a single student by id
+router.get('/api/admin/students/:id', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+        const student = await Student.findByPk(req.params.id);
+        if (!student) return res.status(404).json({ error: 'Student not found' });
+        res.json(student);
+    } catch (err) {
+        console.error('Error fetching student by id:', err);
+        res.status(500).json({ error: 'Failed to fetch student' });
+    }
+});
+
+// Search students by name or student number
+router.get('/api/admin/students/search', authenticate, authorize(['admin']), async (req, res) => {
+    try {
+        const query = (req.query.query || '').trim();
+        if (!query) return res.json([]);
+
+        const students = await Student.findAll({
+            where: {
+                [Op.or]: [
+                    { student_number: { [Op.like]: `%${query}%` } },
+                    { first_name: { [Op.like]: `%${query}%` } },
+                    { last_name: { [Op.like]: `%${query}%` } }
+                ]
+            },
+            limit: 50,
+            order: [['last_name', 'ASC']]
+        });
+
+        res.json(students);
+    } catch (err) {
+        console.error('Error searching students:', err);
+        res.status(500).json({ error: 'Failed to search students' });
     }
 });
 

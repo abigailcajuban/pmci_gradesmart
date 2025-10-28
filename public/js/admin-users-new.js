@@ -127,6 +127,12 @@ function initAddUserModal() {
             password: form.password.value
         };
 
+        // Include teacher-specific fields when creating a teacher
+        if (formData.role === 'teacher') {
+            formData.gradeLevel = form.gradeLevel ? form.gradeLevel.value : '';
+            formData.section = form.section ? form.section.value : '';
+        }
+
         try {
             console.log('Sending user data:', formData);
             const response = await fetch('/admin/api/users', {
@@ -200,3 +206,59 @@ async function deleteUser(id){
         await initUsersPage();
     }catch(e){ console.error(e); alert('Failed to delete user'); }
 }
+
+// Show/hide teacher-specific fields and populate sections based on grade
+document.addEventListener('DOMContentLoaded', () => {
+    const roleSelect = document.getElementById('role');
+    const teacherFields = document.getElementById('teacherFields');
+    const gradeSelect = document.getElementById('gradeLevel');
+    const sectionSelect = document.getElementById('section');
+
+    const sectionsMap = {
+        'Nursery': ['Siberian'],
+        'Grade 1': ['Jose Rizal'],
+        'Grade 2': ['Andres Bonifacio'],
+        'Grade 3': ['Diego Silang'],
+        'Grade 4': ['Vicente Lim'],
+        'Grade 5': ['Lapu-Lapu'],
+        'Grade 6': ['Juan Luna'],
+        'Grade 7': ['Yue Fei'],
+        'Grade 8': ['Sun Tzu'],
+        'Grade 9': ['Wu Zhao'],
+        'Grade 10': ['Confucius'],
+        'Grade 11 - GAS': ['Lao Tzu'],
+        'Grade 11 - ABM': ['Lao Tzu'],
+        'Grade 12 - GAS': ['Lao Tzu'],
+        'Grade 12 - ABM': ['Lao Tzu']
+    };
+
+    function updateTeacherFields() {
+        const role = roleSelect.value;
+        if (role === 'teacher') {
+            teacherFields.style.display = 'block';
+        } else {
+            teacherFields.style.display = 'none';
+        }
+    }
+
+    function updateSections() {
+        const grade = gradeSelect.value;
+        sectionSelect.innerHTML = '<option value="" disabled selected>Select section</option>';
+        if (!grade) return;
+        const opts = sectionsMap[grade] || [];
+        opts.forEach(s => {
+            const o = document.createElement('option');
+            o.value = s;
+            o.textContent = s;
+            sectionSelect.appendChild(o);
+        });
+    }
+
+    if (roleSelect) {
+        roleSelect.addEventListener('change', updateTeacherFields);
+        updateTeacherFields();
+    }
+    if (gradeSelect) {
+        gradeSelect.addEventListener('change', updateSections);
+    }
+});

@@ -43,6 +43,8 @@ const academicRoutes = require('./routes/academics');
 const adminRoutes = require('./routes/admin');
 const dashboardRoutes = require('./routes/dashboard');
 const apiUsersRoutes = require('./routes/adminUserRoutes');
+const teacherApiRoutes = require('./routes/teacherRoutes'); // Added teacher API routes
+const studentApiRoutes = require('./routes/studentApi'); // Student API (terms & grades)
 
 // API routes will be mounted below
 
@@ -73,6 +75,8 @@ app.use('/api/students', studentRoutes);
 app.use('/api/teachers', teacherRoutes);
 app.use('/api/academics', academicRoutes);
 app.use('/api/announcements', announcementRoutes);
+app.use('/api', teacherApiRoutes); // Teacher's API routes (classes & students)
+app.use('/api/student', studentApiRoutes); // Student-specific API endpoints
 
 // Then mount the app routes
 app.use('/dashboard', dashboardRoutes);

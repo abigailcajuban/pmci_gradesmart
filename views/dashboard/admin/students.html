@@ -3,27 +3,118 @@
 <head>
     <title>Student Management - GradeSmart</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
     <style>
-        /* Avatar and dropdown container */
-        .user-profile { position: relative; margin-left: auto; }
-        .avatar-circle { width: 40px; height: 40px; background-color: #016815; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; font-weight: bold; margin: 0 8px 0 0; flex-shrink: 0; border: 2px solid #ffffff; }
-        .avatar-wrapper { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; position: relative; user-select: none; padding: 6px; border-radius: 50px; transition: background-color 0.2s; }
-        .avatar-wrapper:hover { background-color: rgba(1, 104, 21, 0.1); }
-        .avatar-wrapper .username { font-weight: 600; color: #222; margin-right: 4px; }
-        .avatar-wrapper .chevron { color: #016815; font-size: 14px; transition: transform 0.2s; }
-        .avatar-wrapper[aria-expanded="true"] .chevron { transform: rotate(180deg); }
-        .dropdown-menu { display: none; position: absolute; right: 0; top: calc(100% + 8px); background: #fff; min-width: 220px; max-width: calc(100vw - 32px); white-space: normal; word-wrap: break-word; border-radius: 12px; box-shadow: 0 8px 24px rgba(1,104,21,0.15); padding: 8px 0; z-index: 2200; border: 1px solid #e0f2e9; font-size: 0.95rem; }
-        .dropdown-menu .dropdown-item { display: flex; align-items: center; padding: 10px 16px; color: #222; text-decoration: none; transition: all 0.2s ease; margin: 0 4px; border-radius: 8px; }
-        .dropdown-menu .dropdown-item:hover { background-color: #e0f2e9; color: #016815; }
-        .dropdown-menu .dropdown-item:hover .dropdown-icon { transform: scale(1.1); }
-        .dropdown-icon { margin-right: 12px; color: #016815; width: 16px; transition: transform 0.2s; }
-        .dropdown-menu .dropdown-item:not(:last-child) { margin-bottom: 2px; }
+        /* Avatar and dropdown container (canonical from admin header) */
+        .user-profile {
+            position: relative;
+            margin-left: auto;
+        }
+
+        .avatar-circle {
+            width: 40px;
+            height: 40px;
+            background-color: #016815;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0 8px 0 0;
+            flex-shrink: 0;
+            border: 2px solid #ffffff;
+        }
+
+        .avatar-wrapper {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+            padding: 6px;
+            border-radius: 50px;
+            transition: background-color 0.2s;
+        }
+
+        .avatar-wrapper:hover {
+            background-color: rgba(1, 104, 21, 0.1);
+        }
+
+        .avatar-wrapper .username {
+            font-weight: 600;
+            color: #222;
+            margin-right: 4px;
+        }
+
+        .avatar-wrapper .chevron {
+            color: #016815;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+
+        .avatar-wrapper[aria-expanded="true"] .chevron {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            background: #fff;
+            min-width: 220px;
+            max-width: calc(100vw - 32px);
+            white-space: normal;
+            word-wrap: break-word;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(1,104,21,0.15);
+            padding: 8px 0;
+            z-index: 2200;
+            border: 1px solid #e0f2e9;
+            font-size: 0.95rem;
+        }
+
+        .dropdown-menu .dropdown-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            color: #222;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            margin: 0 4px;
+            border-radius: 8px;
+        }
+
+        .dropdown-menu .dropdown-item:hover {
+            background-color: #e0f2e9;
+            color: #016815;
+        }
+
+        .dropdown-menu .dropdown-item:hover .dropdown-icon {
+            transform: scale(1.1);
+        }
+
+        .dropdown-icon {
+            margin-right: 12px;
+            color: #016815;
+            width: 16px;
+            transition: transform 0.2s;
+        }
+
+        .dropdown-menu .dropdown-item:not(:last-child) {
+            margin-bottom: 2px;
+        }
     </style>
-    <link rel="stylesheet" href="/static/css/dashboard.css">
-    <link rel="stylesheet" href="/static/css/dashboard-content.css">
-    <link rel="stylesheet" href="/static/css/admin-dashboard.css">
-    <link rel="stylesheet" href="/static/css/admin-nav-modern.css">
-    <link rel="stylesheet" href="/static/css/toggle-button.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/dashboard-content.css">
+    <link rel="stylesheet" href="/css/admin-main-dashboard.css">
+    <link rel="stylesheet" href="/css/admin-nav-modern.css">
+    <link rel="stylesheet" href="/css/toggle-button.css">
+    <link rel="stylesheet" href="/css/admin-dashboard-stats.css">
+    <!-- Page-specific styles should come after canonical styles -->
     <link rel="stylesheet" href="/static/css/admin-students.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="/static/js/dashboard-common.js"></script>
@@ -33,44 +124,63 @@
 <body>
     <div class="dashboard-container">
         <!-- Sidebar -->
-        <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
             <div class="logo">
-                <img src="/static/images/logo.jpg" alt="GradeSmart Logo">
+                <img src="/images/logo.jpg" alt="GradeSmart Logo">
+                <div class="school-name">
+                    <span>Philippine Malabon</span>
+                    <span>Cultural Institute</span>
+                    <div class="school-contact">
+                        <div>9 Azucena St., Longos, Malabon City, Metro Manila, Philippines</div>
+                        <div>Tel.: (02)8441-1619 • (639)77-3466393</div>
+                        <div>Email: philmalcultural58@gmail.com</div>
+                    </div>
+                </div>
             </div>
             <nav class="nav-menu">
-                <a href="/dashboard/admin" class="nav-item">
-                    <i class="fas fa-home"></i>
+                <a href="/admin" class="nav-item" data-title="Dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
                     <span>Dashboard</span>
                 </a>
-                <a href="/dashboard/admin/students" class="nav-item active">
+                <a href="/admin/users" class="nav-item" data-title="Manage Users">
+                    <i class="fas fa-user-cog"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="/admin/students" class="nav-item active" data-title="Student Management">
                     <i class="fas fa-user-graduate"></i>
                     <span>Student Management</span>
                 </a>
-                <a href="/dashboard/admin/users" class="nav-item">
-                    <i class="fas fa-users"></i>
-                    <span>Manage Users</span>
+                <a href="/admin/enrollment" class="nav-item" data-title="Student Enrollment">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Student Enrollment</span>
                 </a>
-                <a href="/dashboard/admin/grades" class="nav-item">
+                <a href="/admin/grades" class="nav-item" data-title="Grade Monitoring">
                     <i class="fas fa-chart-line"></i>
                     <span>Grade Monitoring</span>
                 </a>
-                <a href="/dashboard/admin/academic" class="nav-item">
+                <a href="/admin/academic" class="nav-item" data-title="Academic Management">
                     <i class="fas fa-graduation-cap"></i>
                     <span>Academic Management</span>
                 </a>
-                <a href="/dashboard/admin/requests" class="nav-item">
-                    <i class="fas fa-tasks"></i>
+                <a href="/admin/requests" class="nav-item" data-title="Request Management">
+                    <i class="fas fa-clipboard-list"></i>
                     <span>Request Management</span>
                 </a>
-                <a href="/dashboard/admin/announcements" class="nav-item">
+                <a href="/admin/announcements" class="nav-item" data-title="Announcements">
                     <i class="fas fa-bullhorn"></i>
                     <span>Create Announcements</span>
                 </a>
             </nav>
         </aside>
 
+        <!-- Toggle Button -->
+        <button id="sidebarToggle" class="nav-toggle">
+            <span class="hamburger"></span>
+        </button>
+
         <!-- Main Content -->
         <div class="main-content">
+            <!-- Header -->
             <header class="dashboard-header">
                 <div class="header-title">
                     <h1></h1>
@@ -103,18 +213,7 @@
                         </div>
                     </div>
                 </div>
-
             </header>
-
-            <style>
-                /* Avatar / dropdown styles (copied from canonical admin header) */
-                .avatar-wrapper{display:flex;align-items:center;gap:8px;cursor:pointer}
-                .avatar-circle{width:40px;height:40px;border-radius:50%;background:#016815;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;border:2px solid #ffffff;font-size:18px;margin:0 8px 0 0;flex-shrink:0}
-                .username{font-weight:600}
-                .dropdown-menu{position:absolute;right:20px;top:64px;background:#fff;border:1px solid #e3e3e3;padding:8px 0;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.08);display:none;min-width:220px;z-index:1200}
-                .dropdown-item{padding:8px 16px;font-size:14px;color:#222;display:flex;align-items:center;gap:10px}
-                .dropdown-icon{width:18px;text-align:center}
-            </style>
 
             <div class="dashboard-content">
                 <!-- Filter Section -->
@@ -138,16 +237,9 @@
                             <i class="fas fa-search"></i> Search
                         </button>
                     </div>
+                    <!-- action buttons removed per request: Import/Export/Add -->
                     <div class="action-buttons">
-                        <button class="btn-import" onclick="showImportModal()">
-                            <i class="fas fa-file-import"></i> Import Students
-                        </button>
-                        <button class="btn-export" onclick="exportStudents()">
-                            <i class="fas fa-file-export"></i> Export Students
-                        </button>
-                        <button class="btn-success" onclick="showAddStudentModal()">
-                            <i class="fas fa-plus"></i> Add New Student
-                        </button>
+                        <!-- Intentionally left blank -->
                     </div>
                 </div>
 
@@ -192,8 +284,11 @@
     <!-- Add/Edit Student Modal -->
     <div id="studentModal" class="modal">
         <div class="modal-content">
-            <span class="close">&times;</span>
-            <h2 id="modalTitle">Add New Student</h2>
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Student</h2>
+                <button class="close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
             <form id="studentForm">
                 <div class="form-grid">
                     <!-- Personal Information -->
@@ -319,79 +414,17 @@
                     </div>
                 </div>
 
-                <div class="form-actions">
-                    <button type="submit" class="btn-submit">Save Student</button>
+                </div>
+                <div class="form-actions modal-actions">
                     <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-submit">Save Student</button>
                 </div>
             </form>
-        </div>
-    </div>
-
-    <!-- Import Modal -->
-    <div id="importModal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeImportModal()">&times;</span>
-            <h2>Import Students</h2>
-            <div class="import-section">
-                <div class="template-download">
-                    <h3>1. Download Template</h3>
-                    <p>Download the Excel template and fill in the student information:</p>
-                    <button class="btn-download" onclick="downloadTemplate()">
-                        <i class="fas fa-download"></i> Download Template
-                    </button>
-                </div>
-                <div class="file-upload">
-                    <h3>2. Upload Filled Template</h3>
-                    <p>Select your filled Excel file to import:</p>
-                    <form id="importForm" enctype="multipart/form-data">
-                        <div class="upload-area" id="uploadArea">
-                            <input type="file" id="excelFile" name="excelFile" accept=".xlsx, .xls" hidden>
-                            <div class="upload-prompt">
-                                <i class="fas fa-cloud-upload-alt"></i>
-                                <p>Drag & Drop your Excel file here or click to browse</p>
-                            </div>
-                        </div>
-                        <div id="uploadStatus" class="upload-status" style="display: none;">
-                            <p>Selected file: <span id="fileName"></span></p>
-                            <button type="button" class="btn-remove" onclick="removeFile()">
-                                <i class="fas fa-times"></i> Remove
-                            </button>
-                        </div>
-                        <div class="import-options">
-                            <label>
-                                <input type="checkbox" id="skipExisting" name="skipExisting" checked>
-                                Skip existing students (based on student number)
-                            </label>
-                            <label>
-                                <input type="checkbox" id="updateExisting" name="updateExisting">
-                                Update existing students
-                            </label>
-                        </div>
-                        <div class="form-actions">
-                            <button type="submit" class="btn-submit">
-                                <i class="fas fa-file-import"></i> Import Students
-                            </button>
-                            <button type="button" class="btn-cancel" onclick="closeImportModal()">Cancel</button>
-                        </div>
-                    </form>
-                </div>
             </div>
         </div>
     </div>
 
-    <!-- Import Progress Modal -->
-    <div id="importProgressModal" class="modal">
-        <div class="modal-content">
-            <h2>Importing Students</h2>
-            <div class="progress-section">
-                <div class="progress-bar">
-                    <div id="progressFill" class="progress-fill"></div>
-                </div>
-                <p id="progressStatus">Processing...</p>
-                <p id="progressDetails"></p>
-            </div>
-        </div>
-    </div>
+    <!-- Import/Export UI removed per request -->
 
     <!-- Logout Confirmation Modal -->
     <div class="modal-overlay" id="logoutModal">
@@ -409,7 +442,44 @@
     <script src="/static/js/admin-dashboard.js"></script>
     <script src="/static/js/admin-students.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="/js/avatar.js"></script>
-    <script src="/js/logout.js"></script>
+    <script src="/static/js/avatar.js"></script>
+    <script src="/static/js/logout.js"></script>
+    <script src="/static/js/admin-nav.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const toggleBtn = document.getElementById('sidebarToggle');
+            
+            // Load saved state
+            const isSidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isSidebarCollapsed) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+            }
+
+            // Add click event listener
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    sidebar.classList.toggle('collapsed');
+                    mainContent.classList.toggle('expanded');
+                    localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+                });
+            }
+
+            // Add tooltips to nav items
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                const text = item.querySelector('span')?.textContent || '';
+                if (text) item.setAttribute('data-title', text);
+            });
+        });
+        // If admin-nav.js exposes helpers, call them for consistency
+        document.addEventListener('DOMContentLoaded', () => {
+            try { if (typeof initializeNavToggle === 'function') initializeNavToggle(); } catch(e) {}
+            try { if (typeof setActiveNavItem === 'function') setActiveNavItem(); } catch(e) {}
+        });
+    </script>
 </body>
 </html>

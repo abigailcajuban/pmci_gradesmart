@@ -147,6 +147,10 @@
                     <i class="fas fa-user-cog"></i>
                     <span>Manage Users</span>
                 </a>
+                <a href="/admin/students" class="nav-item" data-title="Student Management">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>Student Management</span>
+                </a>
                 <a href="/admin/enrollment" class="nav-item" data-title="Student Enrollment">
                     <i class="fas fa-user-plus"></i>
                     <span>Student Enrollment</span>
@@ -220,11 +224,11 @@
                         <div class="stat-icon">
                             <i class="fas fa-users"></i>
                         </div>
-                        <div class="stat-info">
-                            <h3>Total Students</h3>
-                            <p class="stat-value" id="total-students">256</p>
-                            <span class="stat-change positive">+12% this month</span>
-                        </div>
+                            <div class="stat-info">
+                                <h3>Total Students</h3>
+                                <p class="stat-value" id="total-students">Loading...</p>
+                                <span class="stat-change positive" id="total-students-change">&nbsp;</span>
+                            </div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-icon">
@@ -232,8 +236,8 @@
                         </div>
                         <div class="stat-info">
                             <h3>Total Teachers</h3>
-                            <p class="stat-value" id="total-teachers">32</p>
-                            <span class="stat-change positive">+3 new</span>
+                            <p class="stat-value" id="total-teachers">Loading...</p>
+                            <span class="stat-change positive" id="total-teachers-change">&nbsp;</span>
                         </div>
                     </div>
                     <div class="stat-card">
@@ -242,8 +246,8 @@
                         </div>
                         <div class="stat-info">
                             <h3>Active Classes</h3>
-                            <p class="stat-value" id="active-classes">48</p>
-                            <span class="stat-change">Current semester</span>
+                            <p class="stat-value" id="active-classes">Loading...</p>
+                            <span class="stat-change" id="active-classes-change">&nbsp;</span>
                         </div>
                     </div>
                     <div class="stat-card">
@@ -252,8 +256,8 @@
                         </div>
                         <div class="stat-info">
                             <h3>Graduates</h3>
-                            <p class="stat-value" id="total-graduates">89</p>
-                            <span class="stat-change">Last batch</span>
+                            <p class="stat-value" id="total-graduates">Loading...</p>
+                            <span class="stat-change" id="total-graduates-change">&nbsp;</span>
                         </div>
                     </div>
                 </div>
@@ -413,61 +417,127 @@
         });
     </script>
     <script>
-        // Initialize Charts
-        const enrollmentCtx = document.getElementById('enrollmentChart').getContext('2d');
-        new Chart(enrollmentCtx, {
-            type: 'line',
-            data: {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                datasets: [{
-                    label: 'Students',
-                    data: [150, 180, 200, 220, 240, 256],
-                    borderColor: '#016815',
-                    tension: 0.4,
-                    fill: true,
-                    backgroundColor: 'rgba(1, 104, 21, 0.1)'
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
+        // Fetch live dashboard stats and charts from backend and update UI
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('token');
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+            try {
+                // Basic stat cards
+                const res = await fetch('/admin/api/dashboard-stats', { headers });
+                if (res.ok) {
+                    const stats = await res.json();
+                    const totalStudentsEl = document.getElementById('total-students');
+                    const totalTeachersEl = document.getElementById('total-teachers');
+                    const activeClassesEl = document.getElementById('active-classes');
+                    const totalGraduatesEl = document.getElementById('total-graduates');
+
+                    if (totalStudentsEl) totalStudentsEl.textContent = stats.totalStudents ?? stats.total ?? '—';
+                    if (totalTeachersEl) totalTeachersEl.textContent = stats.totalTeachers ?? '—';
+                    if (activeClassesEl) activeClassesEl.textContent = stats.activeClasses ?? '—';
+                    if (totalGraduatesEl) totalGraduatesEl.textContent = stats.graduates ?? '—';
+                } else {
+                    console.warn('dashboard-stats fetch failed', res.status);
                 }
+
+                // Enrollment trend (months)
+                try {
+                    const months = 12;
+                    const trendRes = await fetch(`/admin/api/admin/enrollment-trend?months=${months}`, { headers });
+                    if (trendRes.ok) {
+                        const trend = await trendRes.json();
+                        const ctx = document.getElementById('enrollmentChart').getContext('2d');
+                        new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels: trend.labels,
+                                datasets: [{
+                                    label: 'New Students',
+                                    data: trend.data,
+                                    borderColor: '#016815',
+                                    tension: 0.4,
+                                    fill: true,
+                                    backgroundColor: 'rgba(1, 104, 21, 0.08)'
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                plugins: { legend: { display: false } },
+                                scales: { y: { beginAtZero: true } }
+                            }
+                        });
+                    }
+                } catch (err) {
+                    console.error('Failed to load enrollment trend:', err);
+                }
+
+                // Grade distribution
+                try {
+                    const gradeRes = await fetch('/api/admin/grade-distribution', { headers });
+                    if (gradeRes.ok) {
+                        const dist = await gradeRes.json();
+                        const ctx2 = document.getElementById('gradeDistribution').getContext('2d');
+                        new Chart(ctx2, {
+                            type: 'bar',
+                            data: {
+                                labels: dist.labels,
+                                datasets: [{ label: 'Students', data: dist.data, backgroundColor: '#016815' }]
+                            },
+                            options: {
+                                responsive: true,
+                                plugins: { legend: { display: false } },
+                                scales: { y: { beginAtZero: true } }
+                            }
+                        });
+                    }
+                } catch (err) {
+                    console.error('Failed to load grade distribution:', err);
+                }
+
+                // Recent activities
+                try {
+                    const actRes = await fetch('/api/admin/recent-activities?limit=10', { headers });
+                    if (actRes.ok) {
+                        const activities = await actRes.json();
+                        const list = document.querySelector('.activity-list');
+                        if (list) {
+                            list.innerHTML = '';
+                            activities.forEach(item => {
+                                const el = document.createElement('div');
+                                el.className = 'activity-item';
+                                const iconType = item.type === 'student' ? 'fa-user-plus' : (item.type === 'announcement' ? 'fa-bullhorn' : 'fa-clipboard-list');
+                                el.innerHTML = `
+                                    <div class="activity-icon">
+                                        <i class="fas ${iconType}"></i>
+                                    </div>
+                                    <div class="activity-details">
+                                        <p class="activity-title">${escapeHtml(item.title)}</p>
+                                        <p class="activity-desc">${escapeHtml(item.description || '')}</p>
+                                        <p class="activity-time">${formatTime(item.time)}</p>
+                                    </div>
+                                `;
+                                list.appendChild(el);
+                            });
+                        }
+                    }
+                } catch (err) {
+                    console.error('Failed to load recent activities:', err);
+                }
+
+            } catch (err) {
+                console.error('Error initializing admin dashboard:', err);
             }
         });
 
-        const gradeCtx = document.getElementById('gradeDistribution').getContext('2d');
-        new Chart(gradeCtx, {
-            type: 'bar',
-            data: {
-                labels: ['A', 'B', 'C', 'D', 'F'],
-                datasets: [{
-                    label: 'Students',
-                    data: [45, 85, 65, 40, 21],
-                    backgroundColor: '#016815'
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
-                }
-            }
-        });
+        // Small helpers used by the dashboard renderer
+        function formatTime(t) {
+            try { const d = new Date(t); return d.toLocaleString(); } catch { return t; }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, function (m) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"})[m]; });
+        }
 
         // Avatar Initialization
         document.addEventListener('DOMContentLoaded', () => {

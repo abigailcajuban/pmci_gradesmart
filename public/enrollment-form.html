@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Enrollment Information Form</title>
+  <link rel="stylesheet" href="css/enrollment-form.css">
+</head>
+<body>
+  <div class="paper">
+    <header class="header">
+      <h1>STUDENT ENROLLMENT INFORMATION FORM</h1>
+    </header>
+
+    <form class="form" action="#" method="post">
+      <p class="field-note">Fields marked with <span class="required">*</span> are required. Items noted <span class="optional">(optional)</span> are not required.</p>
+      <section class="student-info">
+        <h2>Student's Information</h2>
+
+        <div class="row department">
+          <label>Department: <span class="optional">(optional)</span></label>
+          <div class="options">
+            <label><input type="checkbox" name="department" value="kindergarten"> Kindergarten</label>
+            <label><input type="checkbox" name="department" value="elementary"> Elementary</label>
+            <label><input type="checkbox" name="department" value="junior_high"> Junior High School</label>
+            <label><input type="checkbox" name="department" value="senior_high"> Senior High School</label>
+          </div>
+        </div>
+
+        <div class="row name-grid">
+          <label>English Name <span class="required">*</span></label>
+          <div class="grid">
+            <div>
+              <input type="text" name="last_name" placeholder="Last Name" required aria-required="true">
+            </div>
+            <div>
+              <input type="text" name="first_name" placeholder="First Name" required aria-required="true">
+            </div>
+            <div>
+              <input type="text" name="middle_name" placeholder="Middle Name" aria-required="false">
+              <div class="small-note">(optional)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row small-grid">
+          <label>Birthdate <span class="required">*</span></label>
+          <input type="date" name="birthdate" required aria-required="true">
+
+          <label>Grade Level <span class="required">*</span></label>
+          <input type="text" name="grade_level" placeholder="e.g., Grade 11" required aria-required="true">
+
+          <label>Age <span class="required">*</span></label>
+          <input type="number" name="age" min="1" max="30" required aria-required="true">
+        </div>
+      </section>
+
+      <section class="parent-info">
+        <h2>Parent / Guardian's Information</h2>
+
+        <div class="row two-cols">
+          <div class="col">
+            <label>Father's Name (English) <span class="optional">(optional)</span></label>
+            <input type="text" name="father_name" aria-required="false">
+
+            <label>Occupation <span class="optional">(optional)</span></label>
+            <input type="text" name="father_occupation" aria-required="false">
+
+            <label>Mother's Maiden Name (English) <span class="optional">(optional)</span></label>
+            <input type="text" name="mother_name" aria-required="false">
+
+            <label>Occupation <span class="optional">(optional)</span></label>
+            <input type="text" name="mother_occupation" aria-required="false">
+          </div>
+
+          <div class="col">
+            <label>Contact No. (Father) <span class="optional">(optional)</span></label>
+            <input type="tel" name="father_contact" aria-required="false">
+
+            <label>Contact No. (Mother) <span class="optional">(optional)</span></label>
+            <input type="tel" name="mother_contact" aria-required="false">
+
+            <label>Guardian's Name (English) <span class="optional">(optional)</span></label>
+            <input type="text" name="guardian_name" aria-required="false">
+
+            <label>Guardian's Contact No. <span class="optional">(optional)</span></label>
+            <input type="tel" name="guardian_contact" aria-required="false">
+          </div>
+        </div>
+
+        <div class="row">
+          <label>Home Address <span class="required">*</span></label>
+          <input type="text" name="home_address" required aria-required="true">
+        </div>
+
+        <div class="row">
+          <label>E-mail Address <span class="optional">(optional)</span></label>
+          <input type="email" name="email" aria-required="false">
+        </div>
+
+        <div class="row signature">
+          <label>Parent's / Guardian's Signature</label>
+          <div class="sig-box">Sign here</div>
+        </div>
+      </section>
+
+      <footer class="actions">
+        <button type="submit">Submit</button>
+        <button type="button" onclick="window.print()">Print / Save as PDF</button>
+      </footer>
+    </form>
+  </div>
+</body>
+</html>

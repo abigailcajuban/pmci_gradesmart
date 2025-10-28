@@ -153,7 +153,7 @@ async function showAddUserModal() {
 
 async function editUser(userId) {
     try {
-        const response = await fetch(`/api/users/${userId}`);
+        const response = await fetch(`/admin/api/users/${userId}`);
         if (!response.ok) {
             throw new Error('Failed to fetch user details');
         }
@@ -242,7 +242,7 @@ async function editUser(userId) {
             };
 
             try {
-                const response = await fetch(`/api/users/${userId}`, {
+                const response = await fetch(`/admin/api/users/${userId}`, {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json'

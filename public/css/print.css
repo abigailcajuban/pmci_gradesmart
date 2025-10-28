@@ -1,0 +1,138 @@
+/* Print container styles */
+/* Print container styles (denser layout) */
+.print-container {
+    display: none;
+}
+
+.print-header {
+    text-align: center;
+}
+
+.print-logo {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    margin-bottom: 8px;
+}
+
+.print-header h1 {
+    font-size: 14pt;
+    margin: 6px 0;
+}
+
+.print-header p {
+    margin: 2px 0;
+    font-size: 9pt;
+}
+
+.print-header h2 {
+    margin: 10px 0 6px 0;
+    font-size: 12pt;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+/* Print-only styles (denser) */
+@media print {
+    /* Show print container */
+    .print-container {
+        display: block !important;
+        margin-bottom: 6px !important;
+    }
+
+    /* Hide only chrome elements (keep layout containers visible) */
+    aside.sidebar,
+    .nav-toggle,
+    .nav-menu,
+    .dashboard-header,
+    .header-actions,
+    .import-section,
+    .form-actions,
+    .btn,
+    #sidebarToggle {
+        display: none !important;
+    }
+
+    /* Ensure main containers are visible and occupy full width */
+    .dashboard-container,
+    .main-content,
+    .dashboard-content {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Style the form for print (keep it in normal flow) */
+    #enrollmentForm {
+        display: block !important;
+        margin: 0 auto !important;
+        /* minimal top padding so form starts high */
+        padding: 2px 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        position: static !important;
+        line-height: 1.1 !important;
+    }
+
+    /* Print header (logo/title) */
+    .print-header {
+        display: block !important;
+        text-align: center !important;
+        /* tighten header spacing */
+        margin-bottom: 2px !important;
+        padding-top: 0 !important;
+    }
+
+    /* Form sections */
+    .form-section {
+        margin-bottom: 6px !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        page-break-inside: avoid !important;
+    }
+
+    .form-section h2 {
+        font-size: 10.5pt !important;
+        margin-bottom: 4px !important;
+        padding-bottom: 1px !important;
+        border-bottom: 1px solid #000 !important;
+        color: #000 !important;
+    }
+
+    /* Form groups and inputs (smaller) */
+    .form-group { margin-bottom: 6px !important; }
+    .form-group label { display:block !important; margin-bottom:2px !important; color:#000 !important; font-size:9pt !important; }
+    input, select, textarea { border:1px solid #000 !important; padding:3px 6px !important; font-size:9pt !important; width:100% !important; background:#fff !important; }
+
+    /* Radio/checkbox layout */
+    .radio-group { margin:8px 0 !important; }
+    .radio-option { display:block !important; margin-bottom:4px !important; }
+
+    /* Required markers */
+    .required { color:#000 !important; font-weight:700 !important; }
+
+    /* Grid layouts - tighter for print */
+    .grid, .info-grid { display:grid !important; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important; gap:6px !important; }
+
+    /* Signature */
+    .sig-box { border:1px solid #000 !important; height:40px !important; margin-top:6px !important; }
+
+    /* Page settings - reduce all margins for denser packing */
+    @page { margin: 0.25in 0.35in 0.35in 0.35in !important; size: A4 portrait; }
+
+    /* Footer with page number (browser support varies) */
+    .print-footer { display:block !important; position:fixed !important; left:0 !important; right:0 !important; bottom:0.3in !important; text-align:center !important; font-size:8.5pt !important; border-top:1px solid #000 !important; padding-top:4px !important; }
+    .page-number::after { content: counter(page) " of " counter(pages) !important; }
+}
+
+/* Sign-off block removed - styling intentionally omitted */
+
+/* Readable inline print values and checked documents summary */
+.print-value { font-size: 11pt; color: #000; font-weight: 600; }
+.checked-docs-summary { font-size: 10pt; font-weight: 600; margin: 6px 0; color: #000; }

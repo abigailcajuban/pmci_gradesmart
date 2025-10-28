@@ -1,10 +1,9 @@
 // Common teacher profile and authentication handling
 document.addEventListener('DOMContentLoaded', function() {
     const modal = document.getElementById('logoutModal');
-    const logoutBtn = document.querySelector('.logout-btn');
     const confirmLogoutBtn = document.querySelector('.confirm-logout');
     const cancelLogoutBtn = document.querySelector('.cancel-logout');
-    
+
     // Check authentication
     const token = localStorage.getItem('token') || getCookie('token');
     if (!token) {
@@ -12,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
-    // Verify token and user role
+    // Verify token and user role and populate avatar + username
     fetch('/api/auth/verify', {
         headers: {
             'Authorization': `Bearer ${token}`
@@ -24,27 +23,70 @@ document.addEventListener('DOMContentLoaded', function() {
             window.location.href = '/';
             return;
         }
-        // Set avatar initial
-        const name = data.user.name;
-        const lastNameInitial = name.split(' ').pop()[0];
-        document.getElementById('avatar').textContent = lastNameInitial;
+
+        const name = data.user.name || '';
+        const parts = name.trim().split(/\s+/);
+        const lastName = parts.length ? parts.pop() : '';
+        const lastNameInitial = lastName ? lastName[0].toUpperCase() : '';
+
+        const avatarEl = document.getElementById('avatar');
+        const usernameEl = document.getElementById('username');
+        if (avatarEl) avatarEl.textContent = lastNameInitial;
+        if (usernameEl) usernameEl.textContent = lastName;
     })
     .catch(() => {
         window.location.href = '/';
     });
 
-    // Setup logout handlers
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', function(event) {
-            event.preventDefault();
-            modal.classList.add('active');
+    // Dropdown and logout behavior (shared)
+    const avatarBtn = document.getElementById('avatarBtn');
+    const dropdownMenu = document.getElementById('dropdownMenu');
+    const logoutTrigger = document.getElementById('logoutTrigger');
+
+    function closeDropdown() {
+        if (dropdownMenu) dropdownMenu.style.display = 'none';
+        if (avatarBtn) avatarBtn.setAttribute('aria-expanded', 'false');
+        if (avatarBtn) avatarBtn.style.backgroundColor = '';
+    }
+
+    function openDropdown() {
+        if (dropdownMenu) dropdownMenu.style.display = 'block';
+        if (avatarBtn) avatarBtn.setAttribute('aria-expanded', 'true');
+        if (avatarBtn) avatarBtn.style.backgroundColor = 'rgba(1, 104, 21, 0.06)';
+    }
+
+    if (avatarBtn) {
+        avatarBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isExpanded = this.getAttribute('aria-expanded') === 'true';
+            if (isExpanded) closeDropdown(); else openDropdown();
         });
     }
 
+    document.addEventListener('click', function(e) {
+        if (!dropdownMenu || !avatarBtn) return;
+        if (!dropdownMenu.contains(e.target) && !avatarBtn.contains(e.target)) {
+            closeDropdown();
+        }
+    });
+
+    if (logoutTrigger) {
+        logoutTrigger.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (modal) {
+                modal.classList.add('active');
+                // also ensure it's visible if using modal overlay styles
+                modal.style.display = 'flex';
+            }
+            closeDropdown();
+        });
+    }
+
+    // Logout modal handlers
     if (cancelLogoutBtn) {
         cancelLogoutBtn.addEventListener('click', function(event) {
             event.preventDefault();
-            modal.classList.remove('active');
+            if (modal) modal.classList.remove('active');
         });
     }
 

@@ -21,254 +21,16 @@ document.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
     populateSections();
     setCurrentAcademicYear();
-    setupImportExport();
     setupStudentForm();
 });
 
-function setupImportExport() {
-    const uploadArea = document.querySelector('.upload-area');
-    const fileInput = document.querySelector('#fileInput');
-    const uploadStatus = document.querySelector('.upload-status');
-    const progressModal = document.querySelector('#progressModal');
-    const progressBar = document.querySelector('.progress-fill');
-    const progressStatus = document.querySelector('#progressStatus');
-    const progressDetails = document.querySelector('#progressDetails');
-
-    // Drag and drop handlers
-    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-        uploadArea.addEventListener(eventName, preventDefaults, false);
-    });
-
-    function preventDefaults(e) {
-        e.preventDefault();
-        e.stopPropagation();
+function setupStudentForm() {
+    const studentForm = document.getElementById('studentForm');
+    if (studentForm) {
+        studentForm.addEventListener('submit', handleStudentFormSubmit);
     }
 
-    ['dragenter', 'dragover'].forEach(eventName => {
-        uploadArea.addEventListener(eventName, () => {
-            uploadArea.classList.add('dragover');
-        });
-    });
-
-    ['dragleave', 'drop'].forEach(eventName => {
-        uploadArea.addEventListener(eventName, () => {
-            uploadArea.classList.remove('dragover');
-        });
-    });
-
-    uploadArea.addEventListener('drop', handleDrop);
-    uploadArea.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', handleFiles);
-
-    function handleDrop(e) {
-        const dt = e.dataTransfer;
-        const files = dt.files;
-        handleFiles({ target: { files } });
-    }
-
-    function handleFiles(e) {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        if (!validateFile(file)) {
-            showError('Please upload a valid Excel file (.xlsx, .xls)');
-            return;
-        }
-
-        updateUploadStatus(file);
-    }
-
-    function validateFile(file) {
-        const validTypes = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'];
-        return validTypes.includes(file.type);
-    }
-
-    function updateUploadStatus(file) {
-        uploadStatus.innerHTML = `
-            <div>
-                <strong>${file.name}</strong>
-                <div>${formatFileSize(file.size)}</div>
-            </div>
-            <button class="btn-remove" onclick="removeFile()">
-                <i class="fas fa-times"></i>
-            </button>
-        `;
-        uploadStatus.style.display = 'flex';
-    }
-
-    function formatFileSize(bytes) {
-        if (bytes === 0) return '0 Bytes';
-        const k = 1024;
-        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-        const i = Math.floor(Math.log(bytes) / Math.log(k));
-        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-    }
-
-    function setupStudentForm() {
-        const studentForm = document.getElementById('studentForm');
-        if (studentForm) {
-            studentForm.addEventListener('submit', handleStudentFormSubmit);
-        }
-    }
-
-    async function handleStudentFormSubmit(e) {
-        e.preventDefault();
-        
-        try {
-            const formData = new FormData(e.target);
-            const studentData = Object.fromEntries(formData.entries());
-            
-            const method = document.getElementById('studentId').value ? 'PUT' : 'POST';
-            const url = method === 'PUT' 
-                ? `/api/students/${document.getElementById('studentId').value}`
-                : '/api/students';
-
-            const response = await fetch(url, {
-                method: method,
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${getToken()}`
-                },
-                body: JSON.stringify(studentData)
-            });
-
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.message || 'Failed to save student');
-            }
-
-            const result = await response.json();
-            showSuccess(method === 'POST' ? 'Student added successfully' : 'Student updated successfully');
-            closeModal('studentModal');
-            loadStudents(); // Refresh the student list
-        } catch (error) {
-            console.error('Error saving student:', error);
-            showError(error.message || 'Failed to save student. Please try again.');
-        }
-    }
-
-    window.removeFile = function() {
-        fileInput.value = '';
-        uploadStatus.style.display = 'none';
-    };
-
-    // Handle template download
-    document.querySelector('#downloadTemplate').addEventListener('click', async () => {
-        try {
-            const response = await fetch('/api/students/template', {
-                method: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${getToken()}`
-                }
-            });
-
-            if (!response.ok) throw new Error('Failed to download template');
-
-            const blob = await response.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'student_import_template.xlsx';
-            document.body.appendChild(a);
-            a.click();
-            window.URL.revokeObjectURL(url);
-            document.body.removeChild(a);
-        } catch (error) {
-            console.error('Error downloading template:', error);
-            showError('Failed to download template. Please try again.');
-        }
-    });
-
-    // Handle file import
-    document.querySelector('#importForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const file = fileInput.files[0];
-        if (!file) {
-            showError('Please select a file to import');
-            return;
-        }
-
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('updateExisting', document.querySelector('#updateExisting').checked);
-        formData.append('skipErrors', document.querySelector('#skipErrors').checked);
-
-        try {
-            showProgressModal('Importing students...');
-            const response = await fetch('/api/students/import', {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${getToken()}`
-                },
-                body: formData
-            });
-
-            if (!response.ok) throw new Error('Import failed');
-
-            const result = await response.json();
-            updateProgress(100, 'Import completed successfully');
-            setTimeout(() => {
-                closeProgressModal();
-                refreshStudentList();
-                closeModal('importModal');
-                showSuccess(`Successfully imported ${result.imported} students`);
-            }, 1000);
-        } catch (error) {
-            console.error('Import error:', error);
-            updateProgress(0, 'Import failed');
-            showError('Failed to import students. Please try again.');
-            setTimeout(closeProgressModal, 2000);
-        }
-    });
-
-    // Handle export
-    document.querySelector('#exportStudents').addEventListener('click', async () => {
-        try {
-            showProgressModal('Preparing export...');
-            const response = await fetch('/api/students/export', {
-                method: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${getToken()}`
-                }
-            });
-
-            if (!response.ok) throw new Error('Export failed');
-
-            const blob = await response.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `students_export_${new Date().toISOString().split('T')[0]}.xlsx`;
-            document.body.appendChild(a);
-            updateProgress(100, 'Export completed');
-            a.click();
-            window.URL.revokeObjectURL(url);
-            document.body.removeChild(a);
-            setTimeout(closeProgressModal, 1000);
-        } catch (error) {
-            console.error('Export error:', error);
-            updateProgress(0, 'Export failed');
-            showError('Failed to export students. Please try again.');
-            setTimeout(closeProgressModal, 2000);
-        }
-    });
-
-    function showProgressModal(initialStatus = 'Processing...') {
-        progressModal.style.display = 'block';
-        updateProgress(0, initialStatus);
-    }
-
-    function closeProgressModal() {
-        progressModal.style.display = 'none';
-    }
-
-    function updateProgress(percent, status, details = '') {
-        progressBar.style.width = `${percent}%`;
-        progressStatus.textContent = status;
-        progressDetails.textContent = details;
-    }
 }
-
 function setupEventListeners() {
     // Form submission
     document.getElementById('studentForm').addEventListener('submit', handleStudentSubmit);
@@ -481,7 +243,7 @@ function showAddStudentModal() {
 
 async function editStudent(id) {
     try {
-        const response = await fetch(`/api/admin/students/${id}`);
+        const response = await fetch(`/admin/api/admin/students/${id}`);
         const student = await response.json();
         
         document.getElementById('modalTitle').textContent = 'Edit Student';
@@ -529,7 +291,7 @@ async function searchStudents() {
     }
     
     try {
-        const response = await fetch(`/api/admin/students/search?query=${searchQuery}`);
+        const response = await fetch(`/admin/api/admin/students/search?query=${searchQuery}`);
         const students = await response.json();
         displayStudents(students);
     } catch (error) {

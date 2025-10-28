@@ -1,145 +1,437 @@
-/* Enrollment Form Styles */
+/* Enrollment Form Styles - Improved */
 .dashboard-content {
-    padding: 20px;
-    max-width: 1200px;
+    padding: 24px;
+    max-width: 1100px;
     margin: 0 auto;
 }
 
 #enrollmentForm {
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    padding: 20px;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(2, 75, 34, 0.08);
+    padding: 28px;
+    border: 1px solid rgba(1,104,21,0.06);
+    max-width: 1000px;
+    margin: 0 auto;
 }
 
 .form-section {
-    margin-bottom: 30px;
+    margin-bottom: 24px;
     padding: 20px;
     background: #f8f9fa;
     border-radius: 6px;
+    border: 1px solid #e9ecef;
 }
 
 .form-section h2 {
-    color: #2c3e50;
-    font-size: 1.5em;
-    margin-bottom: 20px;
+    color: #014f2b;
+    font-size: 1.15rem;
+    margin-bottom: 16px;
     padding-bottom: 10px;
-    border-bottom: 2px solid #e9ecef;
+    border-bottom: 1px solid #e6efe9;
+    font-weight: 600;
+    letter-spacing: 0.3px;
 }
 
-.form-group {
-    margin-bottom: 20px;
-}
+.form-group { margin-bottom: 16px; }
 
 .form-group label {
     display: block;
-    margin-bottom: 8px;
-    color: #495057;
-    font-weight: 500;
+    margin-bottom: 6px;
+    color: #2b4b3a;
+    font-weight: 600;
+    font-size: 0.95rem;
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
     width: 100%;
-    padding: 10px;
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    font-size: 1em;
-    color: #495057;
-    transition: border-color 0.2s ease;
+    padding: 10px 12px;
+    border: 1px solid #d6eadf;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #23392e;
+    background-color: #fff;
+    transition: all 0.2s ease;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
 }
 
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-    border-color: #007bff;
+    border-color: rgba(1,104,21,0.55);
     outline: none;
-    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+    box-shadow: 0 8px 20px rgba(1,104,21,0.08);
 }
 
 .required {
-    color: #dc3545;
-    margin-left: 3px;
+    color: #e74c3c;
+    margin-left: 4px;
+    font-weight: bold;
+    font-size: 1.1em;
 }
 
-.form-actions {
+/* Optional and helper notes */
+.optional { color:#6b6f6b; font-size:0.92rem; margin-left:6px; font-weight:500 }
+.field-note { font-size:0.95rem; color:#4b5e50; margin-bottom:10px }
+.small-note { font-size:0.9rem; color:#6b6f6b; margin-top:4px }
+
+.form-actions { display:flex; justify-content:flex-end; gap:12px; padding-top:6px }
+
+.btn { padding: 10px 16px; border-radius:6px; font-weight:600; cursor:pointer }
+.btn-primary { background:linear-gradient(180deg,#01782a,#015a20); color:#fff; border:none; box-shadow:0 6px 18px rgba(1,104,21,0.12) }
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 10px 24px rgba(1,104,21,0.14) }
+.btn-secondary { background:#ffffff; color:#016815; border:1px solid #d6efe0 }
+.btn-secondary:hover { background:#f6fff7 }
+
+/* Validation state */
+.form-group.error input, .form-group.error select, .form-group.error textarea { border-color:#e67e7e }
+.error-message { color:#c0392b; font-size:0.88rem; margin-top:6px }
+
+/* subtle helper text and placeholder contrast */
+.form-group input::placeholder { 
+    color: #9bb39f;
+    font-size: 0.9rem;
+}
+
+.form-group label { 
+    letter-spacing: 0.2px;
+    margin-bottom: 6px;
+}
+
+.info-subsection .form-group input {
+    background-color: #fcfdfc;
+    transition: all 0.2s ease-in-out;
+}
+
+.info-subsection .form-group input:focus {
+    background-color: #ffffff;
+    border-color: #80bdff;
+    box-shadow: 0 0 0 3px rgba(0, 104, 21, 0.1);
+}
+
+/* signature box improvement */
+.sig-box { height:64px; border:1px dashed #c9dccf; background:linear-gradient(#fff,#fbfffb); display:flex;align-items:center;justify-content:center;color:#4b5e50;border-radius:6px; font-weight:600 }
+
+/* refined checkbox */
+.options input[type="checkbox"], .docs-grid input[type="checkbox"] { width:18px; height:18px; border-radius:4px; border:1px solid #d6eadf; background:#fff; box-shadow:inset 0 -1px 0 rgba(0,0,0,0.02) }
+.options input[type="checkbox"]:checked, .docs-grid input[type="checkbox"]:checked { background:#016815; border-color:#016815 }
+
+/* Print header and footer styles */
+/* Print Header Styles */
+.print-header {
+    display: none;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.school-info {
     display: flex;
-    justify-content: flex-end;
-    gap: 15px;
-    padding: 20px 0;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
 }
 
-.btn {
-    padding: 10px 20px;
+.logo-container {
+    width: 100px;
+    height: 100px;
+    margin-right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.print-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.school-details {
+    text-align: center;
+}
+
+.school-details h1 {
+    font-size: 20pt;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #000;
+    text-transform: uppercase;
+}
+
+.school-details p {
+    margin: 3px 0;
+    font-size: 11pt;
+    line-height: 1.4;
+}
+
+.form-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #014f2b;
+    margin: 15px 0;
+    text-transform: uppercase;
+}
+
+.print-footer {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    padding: 10px;
+    font-size: 0.9rem;
+    text-align: center;
+    border-top: 1px solid #eee;
+}
+
+/* print-friendly adjustments */
+@media print {
+    /* Show print header and footer */
+    .print-header, .print-footer {
+        display: block !important;
+    }
+
+    /* Set up page margins and footer space */
+    @page {
+        margin: 0.5in;
+        margin-bottom: 0.75in;
+    }
+
+    /* Ensure footer stays at bottom of each page */
+    .print-footer {
+        position: fixed;
+        bottom: 0.25in;
+        left: 0.5in;
+        right: 0.5in;
+        padding-top: 10px;
+        border-top: 1px solid #000;
+        font-size: 10pt;
+    }
+
+    /* hide the main app chrome and everything except the form */
+    aside.sidebar,
+    header.dashboard-header,
+    #sidebarToggle,
+    .nav-menu,
+    .nav-toggle,
+    .search-bar,
+    .user-profile,
+    .import-section,
+    .form-actions,
+    .btn { display: none !important; }
+
+    /* hide any other dashboard-content children except the form itself */
+    .dashboard-content > *:not(#enrollmentForm) { display: none !important; }
+
+    /* show and expand the enrollment form for printing */
+    #enrollmentForm {
+        display: block !important;
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 12px 16px !important;
+        background: #fff !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    /* remove backgrounds and borders for a clean print */
+    .form-section, .info-subsection { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
+
+    /* ensure high-contrast text */
+    body, #enrollmentForm, .form-section, .info-subsection { color: #000 !important; font-size: 12pt !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+
+    /* show input values clearly when printed */
+    input, select, textarea { border: 1px solid #000 !important; -webkit-appearance: none !important; appearance: none !important; background: transparent !important; color: #000 !important; }
+
+    /* make required marker visible */
+    .required { color: #000 !important; font-weight: bold !important; }
+
+    /* keep form sections together across page breaks */
+    .form-section, .info-subsection { page-break-inside: avoid; }
+
+    /* remove any remaining layout chrome */
+    .sidebar, header, .nav-menu, .dashboard-content .import-section, .dashboard-content .form-actions { display: none !important; }
+}
+
+/* Responsive helpers */
+@media (max-width: 900px) {
+    .dashboard-content { padding: 16px }
+    .form-actions { flex-direction: column-reverse; gap:8px }
+    .btn { width:100% }
+}
+
+/* Grid Layout helpers */
+.name-grid .grid { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px }
+.small-grid { display:grid; grid-template-columns: 1fr 1fr 140px; gap:10px; align-items:end }
+.info-subsection {
+    margin-bottom: 28px;
+    padding: 20px;
+    background: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #e6efe9;
+}
+
+.info-subsection:last-child {
+    margin-bottom: 0;
+}
+
+.info-subsection h3 {
+    color: #016815;
+    font-size: 1.05rem;
+    margin-bottom: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.info-subsection h3 .small-note {
+    font-size: 0.85rem;
+    color: #666;
+    font-weight: normal;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+}
+
+.two-cols { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 16px;
+}
+
+.sig-box { 
+    height: 56px; 
+    border: 1px dashed #bfcfc2; 
+    background: linear-gradient(#fff,#fbfffb); 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7b6f;
     border-radius: 4px;
-    font-weight: 500;
+}
+.department-selection {
+    margin-bottom: 24px;
+}
+
+.radio-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.radio-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    background: #f8f9fa;
+    border: 1px solid #e6efe9;
+    border-radius: 6px;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
-.btn-primary {
-    background-color: #007bff;
-    border: none;
-    color: white;
+.radio-option:hover {
+    background: #f0f7f2;
+    border-color: #c5e6d0;
 }
 
-.btn-primary:hover {
-    background-color: #0056b3;
+.radio-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
 }
 
-.btn-secondary {
-    background-color: #6c757d;
-    border: none;
-    color: white;
+.radio-label {
+    position: relative;
+    padding-left: 28px;
+    color: #2b4b3a;
+    font-weight: 500;
+    font-size: 0.95rem;
 }
 
-.btn-secondary:hover {
-    background-color: #5a6268;
+.radio-label::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    border: 2px solid #016815;
+    border-radius: 50%;
+    background-color: #fff;
+    transition: all 0.2s ease;
 }
 
-/* Error state */
-.form-group.error input,
-.form-group.error select,
-.form-group.error textarea {
-    border-color: #dc3545;
+.radio-label::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #016815;
+    opacity: 0;
+    transition: all 0.2s ease;
 }
 
-.error-message {
-    color: #dc3545;
-    font-size: 0.875em;
-    margin-top: 5px;
+.radio-option input[type="radio"]:checked + .radio-label::before {
+    border-color: #016815;
+    background-color: #fff;
 }
 
-/* Responsive Design */
+.radio-option input[type="radio"]:checked + .radio-label::after {
+    opacity: 1;
+}
+
+.radio-option input[type="radio"]:checked + .radio-label {
+    color: #016815;
+}
+
+.radio-option input[type="radio"]:focus + .radio-label::before {
+    box-shadow: 0 0 0 3px rgba(1, 104, 21, 0.2);
+}
+
+.radio-option:active {
+    transform: scale(0.98);
+}
+
+.docs-grid { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 8px; 
+}
+
 @media (max-width: 768px) {
-    .dashboard-content {
-        padding: 10px;
-    }
-
-    .form-section {
-        padding: 15px;
-    }
-
-    .form-actions {
-        flex-direction: column;
-    }
-
-    .btn {
-        width: 100%;
-        margin: 5px 0;
+    .radio-group {
+        grid-template-columns: 1fr;
     }
 }
 
-/* Grid Layout for Form Groups */
-@media (min-width: 768px) {
-    .form-section .form-group {
-        display: inline-block;
-        width: calc(50% - 10px);
-        margin-right: 20px;
-    }
+/* Custom checkbox look */
+.options input[type="checkbox"], .docs-grid input[type="checkbox"] { appearance: none; -webkit-appearance:none; width:18px; height:18px; border-radius:4px; border:1px solid #cfe6d8; background:#fff; display:inline-block; vertical-align:middle; margin-right:8px; position:relative }
+.options input[type="checkbox"]:checked, .docs-grid input[type="checkbox"]:checked { background:#016815; border-color:#016815 }
+.options input[type="checkbox"]:checked::after, .docs-grid input[type="checkbox"]:checked::after { content:'\2713'; color:#fff; font-size:12px; position:absolute; left:3px; top:0 }
 
-    .form-section .form-group:nth-child(even) {
-        margin-right: 0;
-    }
+@media (max-width:767px) { .name-grid .grid, .small-grid, .two-cols, .docs-grid { grid-template-columns: 1fr !important } }
+
+/* small layout polish */
+@media (max-width:480px) {
+    .form-section { padding: 14px }
+    .form-group input, .form-group select, .form-group textarea { padding: 10px }
 }
